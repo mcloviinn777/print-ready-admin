@@ -208,6 +208,11 @@ tr:hover td{background:rgba(255,255,255,.03)}
           <div><label class="f" for="pr1">Designer · 1 PC (MAD)</label><input class="in" id="pr1" type="number" min="0"></div>
           <div><label class="f" for="pr2">Print shop · 3 PCs (MAD)</label><input class="in" id="pr2" type="number" min="0"></div>
         </div>
+        <div class="row" style="align-items:flex-end;margin-top:4px">
+          <div><label class="f" for="pr3">Each extra PC after 3 (MAD)</label><input class="in" id="pr3" type="number" min="0"></div>
+          <div><label class="f" for="pBigN">Big print shop: number of PCs</label><input class="in" id="pBigN" type="number" min="4" value="5"></div>
+          <div class="sub" id="pBigTxt" style="padding-bottom:12px"></div>
+        </div>
       </div>
       <div class="grid" id="pGrid"></div>
     </section>
@@ -228,7 +233,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
           </div>
           <div class="row">
             <div><label class="f" for="kCity">City</label><input class="in" id="kCity" placeholder="Casablanca"></div>
-            <div><label class="f" for="kPlan">Plan</label><select class="in" id="kPlan"><option value="Launch">Launch offer</option><option value="Designer">Designer · 1 PC</option><option value="Print shop">Print shop · 3 PCs</option><option value="Extra PC">Extra PC / transfer</option></select></div>
+            <div><label class="f" for="kPlan">Plan</label><select class="in" id="kPlan"><option value="Launch">Launch offer</option><option value="Designer">Designer · 1 PC</option><option value="Print shop">Print shop · 3 PCs</option><option value="Big print shop">Big print shop · 4+ PCs</option><option value="Extra PC">Extra PC / transfer</option></select></div>
           </div>
           <div class="row">
             <div><label class="f" for="kPrice">Price (MAD)</label><input class="in" id="kPrice" type="number" min="0" value="390"></div>
@@ -377,7 +382,8 @@ tr:hover td{background:rgba(255,255,255,.03)}
     $("kWarn").textContent = $("kMid").value && !m ? "This does not look like a Machine ID (PR- followed by 8 characters)." : dup ? "Already in your list: " + (dup.name || "a printer") + " (" + dup.date.slice(0, 10) + "). Saving will update it." : "";
   }
   $("kMid").oninput = function () { updKey(); updWa(); };
-  $("kPlan").onchange = function () { var p = { "Launch": [price(0), 1], "Designer": [price(1), 1], "Print shop": [price(2), 3], "Extra PC": [100, 1] }[$("kPlan").value]; if (p) { $("kPrice").value = p[0]; $("kPcs").value = p[1]; } };
+  $("kPcs").oninput = function () { if ($("kPlan").value === "Big print shop") $("kPrice").value = price(2) + (Math.max(4, +$("kPcs").value || 4) - 3) * extra(); };
+  $("kPlan").onchange = function () { var p = { "Launch": [price(0), 1], "Designer": [price(1), 1], "Print shop": [price(2), 3], "Big print shop": [price(3), bigN()], "Extra PC": [extra(), 1] }[$("kPlan").value]; if (p) { $("kPrice").value = p[0]; $("kPcs").value = p[1]; } };
   function waText(key) { return "Bonjour 👋\nMerci pour votre achat de Print Ready by HFT.\n\nVotre clé de licence :\n" + key + "\n\nOuvrez le panneau Print Ready dans Illustrator, collez la clé et cliquez sur Activer.\nLa clé fonctionne sur cet ordinateur uniquement.\n\nElhassan · HFT"; }
   function waUrl(phone, key) {
     var p = String(phone || "").replace(/[^0-9]/g, ""); if (p.indexOf("0") === 0) p = "212" + p.slice(1);
@@ -447,8 +453,11 @@ tr:hover td{background:rgba(255,255,255,.03)}
   var PLANS = [
     { id: "launch", pcs: 1, def: 390, n: { fr: "Offre de lancement", ar: "عرض الإطلاق", en: "Launch offer" }, s: { fr: "1 PC · places limitées", ar: "جهاز واحد · عدد محدود", en: "1 PC · limited places" } },
     { id: "designer", pcs: 1, def: 590, n: { fr: "Designer", ar: "مصمم", en: "Designer" }, s: { fr: "1 PC · licence à vie", ar: "جهاز واحد · ترخيص مدى الحياة", en: "1 PC · lifetime licence" } },
-    { id: "shop", pcs: 3, def: 1290, n: { fr: "Imprimerie", ar: "مطبعة", en: "Print shop" }, s: { fr: "3 PC · licence à vie", ar: "3 أجهزة · ترخيص مدى الحياة", en: "3 PCs · lifetime licence" } }
+    { id: "shop", pcs: 3, def: 1290, n: { fr: "Imprimerie", ar: "مطبعة", en: "Print shop" }, s: { fr: "3 PC · licence à vie", ar: "3 أجهزة · ترخيص مدى الحياة", en: "3 PCs · lifetime licence" } },
+    { id: "bigshop", big: true, n: { fr: "Grande imprimerie", ar: "مطبعة كبيرة", en: "Big print shop" }, s: { fr: "{n} PC · licence à vie", ar: "{n} أجهزة · ترخيص مدى الحياة", en: "{n} PCs · lifetime licence" } }
   ];
+  function extra() { var p = settings.prices && settings.prices[3]; return p > 0 ? p : 300; }
+  function bigN() { return Math.max(4, Math.round(+$("pBigN").value) || 4); }
   var FEAT = {
     fr: ["Vérifie et corrige avant impression, avec votre accord", "Fond perdu, format exact, CMJN, images", "Imposition cartes de visite SRA3 / A3", "Recouvrement bâche, billboard, mur", "Stickers, DTF et laser", "PDF prêt à imprimer, fichier plus léger", "Français · العربية · English"],
     ar: ["يفحص ويصحح قبل الطباعة بموافقتك", "هامش القص، المقاس الصحيح، CMYK، الصور", "ترتيب بطاقات الأعمال SRA3 / A3", "تقسيم البانرات واللوحات الكبيرة والجدران", "ملصقات، DTF وليزر", "PDF جاهز للطباعة وملف أخف", "Français · العربية · English"],
@@ -456,7 +465,8 @@ tr:hover td{background:rgba(255,255,255,.03)}
   };
   var PT = { fr: ["Extension Adobe Illustrator", "MAD", "Paiement unique", "Commander sur WhatsApp"], ar: ["إضافة لبرنامج Adobe Illustrator", "درهم", "دفعة واحدة", "اطلب عبر واتساب"], en: ["Adobe Illustrator extension", "MAD", "One-time payment", "Order on WhatsApp"] };
   var logoImg = new Image(); logoImg.src = document.querySelector('link[rel="icon"]').href;
-  function price(i) { var p = settings.prices && settings.prices[i]; return p > 0 ? p : PLANS[i].def; }
+  function price(i) { if (PLANS[i].big) return price(2) + (bigN() - 3) * extra(); var p = settings.prices && settings.prices[i]; return p > 0 ? p : PLANS[i].def; }
+  function sub(P, L) { return P.s[L].replace("{n}", bigN()); }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function drawPrice(i, L) {
     var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
@@ -476,7 +486,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     var X = rtl ? W - 130 : 130;
     // plan
     c.fillStyle = "#fe6907"; c.font = "700 34px " + F; c.fillText(P.n[L].toUpperCase(), X, 340);
-    c.fillStyle = "rgba(255,255,255,.72)"; c.font = "500 28px " + F; c.fillText(P.s[L], X, 386);
+    c.fillStyle = "rgba(255,255,255,.72)"; c.font = "500 28px " + F; c.fillText(sub(P, L), X, 386);
     // price
     c.direction = "ltr"; c.textAlign = rtl ? "right" : "left";
     c.fillStyle = "#fff"; c.font = "800 150px Inter, Arial, sans-serif";
@@ -505,21 +515,23 @@ tr:hover td{background:rgba(255,255,255,.03)}
   function renderPrices() {
     var L = $("pLang").value;
     $("pGrid").innerHTML = PLANS.map(function (P, i) {
-      return '<div class="card c4 pcard"><img alt="" id="pImg' + i + '"><h3>' + esc(P.n.en) + " · " + esc(mad(price(i))) + '</h3><div class="sub">' + esc(P.s.en) + '</div><button class="btn or" data-dl="' + i + '" style="width:100%;margin-top:12px">Download image</button></div>';
+      return '<div class="card c3 pcard"><img alt="" id="pImg' + i + '"><h3>' + esc(P.n.en) + " · " + esc(mad(price(i))) + '</h3><div class="sub">' + esc(sub(P, "en")) + '</div><button class="btn or" data-dl="' + i + '" style="width:100%;margin-top:12px">Download image</button></div>';
     }).join("");
     PLANS.forEach(function (P, i) { $("pImg" + i).src = drawPrice(i, L).toDataURL("image/png"); });
+    $("pBigTxt").textContent = bigN() + " PCs = " + mad(price(2)) + " + " + (bigN() - 3) + " × " + mad(extra()) + " = " + mad(price(3));
   }
   $("pGrid").onclick = function (e) {
     var b = e.target.closest("button[data-dl]"); if (!b) return;
     var i = +b.getAttribute("data-dl"), L = $("pLang").value, a = document.createElement("a");
-    a.href = drawPrice(i, L).toDataURL("image/png"); a.download = "PrintReady_" + PLANS[i].id + "_" + L + ".png"; a.click();
+    a.href = drawPrice(i, L).toDataURL("image/png"); a.download = "PrintReady_" + PLANS[i].id + (PLANS[i].big ? "_" + bigN() + "PC" : "") + "_" + L + ".png"; a.click();
     toast("Image saved in Downloads");
   };
   $("pLang").onchange = renderPrices;
-  [0, 1, 2].forEach(function (i) {
+  $("pBigN").oninput = renderPrices;
+  [0, 1, 2, 3].forEach(function (i) {
     $("pr" + i).oninput = function () { settings.prices = settings.prices || []; settings.prices[i] = +$("pr" + i).value || 0; putSettings(); renderPrices(); };
   });
-  function initPrices() { [0, 1, 2].forEach(function (i) { $("pr" + i).value = price(i); }); renderPrices(); }
+  function initPrices() { [0, 1, 2].forEach(function (i) { $("pr" + i).value = price(i); }); $("pr3").value = extra(); renderPrices(); }
   logoImg.onload = function () { if ($("pGrid").children.length) renderPrices(); };
   loadLocal(); render(); initPrices();
   // private database (owner only)
