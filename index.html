@@ -213,6 +213,11 @@ tr:hover td{background:rgba(255,255,255,.03)}
           <div><label class="f" for="pBigN">Big print shop: number of PCs</label><input class="in" id="pBigN" type="number" min="4" value="5"></div>
           <div class="sub" id="pBigTxt" style="padding-bottom:12px"></div>
         </div>
+        <div class="row" style="align-items:flex-end;margin-top:4px">
+          <div><label class="f" for="ribCih">RIB CIH Bank (shown on images)</label><input class="in mono" id="ribCih" inputmode="numeric" autocomplete="off" placeholder="24 digits"></div>
+          <div><label class="f" for="ribAtt">RIB Attijariwafa bank (shown on images)</label><input class="in mono" id="ribAtt" inputmode="numeric" autocomplete="off" placeholder="24 digits"></div>
+        </div>
+        <div class="sub" style="margin-top:6px">Saved on this laptop only, never online. Leave empty to hide it.</div>
       </div>
       <div class="grid" id="pGrid"></div>
     </section>
@@ -502,13 +507,20 @@ tr:hover td{background:rgba(255,255,255,.03)}
     // features
     c.font = "500 31px " + F;
     FEAT[L].forEach(function (f, k) {
-      var y = 700 + k * 66, cx = rtl ? W - 144 : 144;
+      var y = 690 + k * ((settings.ribCih && settings.ribAtt) ? 58 : (settings.ribCih || settings.ribAtt) ? 62 : 66), cx = rtl ? W - 144 : 144;
       c.beginPath(); c.arc(cx, y - 10, 16, 0, Math.PI * 2); c.fillStyle = "rgba(254,105,7,.22)"; c.fill();
       c.strokeStyle = "#fe6907"; c.lineWidth = 4; c.beginPath(); c.moveTo(cx - 7, y - 10); c.lineTo(cx - 2, y - 4); c.lineTo(cx + 8, y - 16); c.stroke();
       c.fillStyle = "#f5f3f0"; c.fillText(f, rtl ? W - 180 : 180, y);
     });
-    // payment line
-    c.textAlign = "center"; c.font = "500 27px " + F; c.fillStyle = "rgba(255,255,255,.75)"; c.fillText(PT[L][4], W / 2, 1180);
+    // payment line (+ RIB when set)
+    c.textAlign = "center"; c.direction = "ltr";
+    var ribs = [["CIH Bank", settings.ribCih], ["Attijariwafa bank", settings.ribAtt]].filter(function (x) { return x[1]; });
+    if (ribs.length) {
+      c.font = "600 26px " + F; c.fillStyle = "rgba(255,255,255,.85)";
+      c.fillText((L === "ar" ? "RIB" : "RIB"), W / 2, 1180 - (ribs.length - 1) * 38 - 40);
+      c.font = "500 26px Inter, Arial, sans-serif"; c.fillStyle = "rgba(255,255,255,.75)";
+      ribs.forEach(function (x, k) { c.fillText(x[0] + " : " + fmtRib(x[1]), W / 2, 1180 - (ribs.length - 1 - k) * 38); });
+    } else { c.font = "500 27px " + F; c.fillStyle = "rgba(255,255,255,.75)"; c.direction = rtl ? "rtl" : "ltr"; c.fillText(PT[L][4], W / 2, 1180); }
     // footer button
     c.direction = "ltr"; c.textAlign = "center";
     rr(c, 160, 1240, W - 320, 74, 37); c.fillStyle = "#22c55e"; c.fill();
@@ -534,7 +546,9 @@ tr:hover td{background:rgba(255,255,255,.03)}
   [0, 1, 2, 3].forEach(function (i) {
     $("pr" + i).oninput = function () { settings.prices = settings.prices || []; settings.prices[i] = +$("pr" + i).value || 0; putSettings(); renderPrices(); };
   });
-  function initPrices() { [0, 1, 2].forEach(function (i) { $("pr" + i).value = price(i); }); $("pr3").value = extra(); renderPrices(); }
+  function fmtRib(s) { s = String(s).replace(/\D/g, ""); return s.length === 24 ? s.slice(0, 3) + " " + s.slice(3, 6) + " " + s.slice(6, 22) + " " + s.slice(22) : s; }
+  ["ribCih", "ribAtt"].forEach(function (k) { $(k).oninput = function () { settings[k] = $(k).value.replace(/\D/g, ""); putSettings(); renderPrices(); }; });
+  function initPrices() { $("ribCih").value = settings.ribCih || ""; $("ribAtt").value = settings.ribAtt || ""; [0, 1, 2].forEach(function (i) { $("pr" + i).value = price(i); }); $("pr3").value = extra(); renderPrices(); }
   logoImg.onload = function () { if ($("pGrid").children.length) renderPrices(); };
   loadLocal(); render(); initPrices();
   // private database (owner only)
