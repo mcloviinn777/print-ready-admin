@@ -107,6 +107,8 @@ tr:hover td{background:rgba(255,255,255,.03)}
 .tog::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
 .tog.on{background:var(--gr)}.tog.on::after{left:21px}
 .warn{font-size:12px;color:#fdba74;margin-top:8px}
+.pcard img{width:100%;border-radius:16px;display:block;aspect-ratio:4/5;object-fit:cover;background:#000}
+.pcard h3{margin:12px 0 2px}
 .lock{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:rgba(10,8,7,.55);backdrop-filter:blur(30px)}
 .lock[hidden]{display:none}
 .lockbox{width:min(360px,90vw);text-align:center;padding:30px;border-radius:28px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.15),0 30px 80px rgba(0,0,0,.5);animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
@@ -131,6 +133,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     <button class="on" data-go="overview" aria-label="Overview"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg></button>
     <button data-go="clients" aria-label="Printers"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/></svg></button>
     <button data-go="keys" aria-label="New key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18 5l2 2"/></svg></button>
+    <button data-go="prices" aria-label="Prices"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></button>
   </nav>
 
   <main class="main">
@@ -195,6 +198,20 @@ tr:hover td{background:rgba(255,255,255,.03)}
       </div>
     </section>
 
+    <!-- PRICES -->
+    <section class="view" id="v-prices">
+      <h2 class="vt">Prices<small>Download a price image and send it on WhatsApp</small></h2>
+      <div class="card" style="margin-bottom:14px">
+        <div class="row" style="align-items:flex-end">
+          <div><label class="f" for="pLang">Image language</label><select class="in" id="pLang"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option></select></div>
+          <div><label class="f" for="pr0">Launch offer (MAD)</label><input class="in" id="pr0" type="number" min="0"></div>
+          <div><label class="f" for="pr1">Designer · 1 PC (MAD)</label><input class="in" id="pr1" type="number" min="0"></div>
+          <div><label class="f" for="pr2">Print shop · 3 PCs (MAD)</label><input class="in" id="pr2" type="number" min="0"></div>
+        </div>
+      </div>
+      <div class="grid" id="pGrid"></div>
+    </section>
+
     <!-- KEYS -->
     <section class="view" id="v-keys">
       <h2 class="vt">New licence key<small>Paste a Machine ID, save, send</small></h2>
@@ -244,6 +261,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
   <button class="on" data-go="overview">Overview</button>
   <button data-go="clients">Printers</button>
   <button data-go="keys">Keys</button>
+  <button data-go="prices">Prices</button>
   <button class="plus" data-go="keys" aria-label="New key"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -359,7 +377,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     $("kWarn").textContent = $("kMid").value && !m ? "This does not look like a Machine ID (PR- followed by 8 characters)." : dup ? "Already in your list: " + (dup.name || "a printer") + " (" + dup.date.slice(0, 10) + "). Saving will update it." : "";
   }
   $("kMid").oninput = function () { updKey(); updWa(); };
-  $("kPlan").onchange = function () { var p = { "Launch": [390, 1], "Designer": [590, 1], "Print shop": [1290, 3], "Extra PC": [100, 1] }[$("kPlan").value]; if (p) { $("kPrice").value = p[0]; $("kPcs").value = p[1]; } };
+  $("kPlan").onchange = function () { var p = { "Launch": [price(0), 1], "Designer": [price(1), 1], "Print shop": [price(2), 3], "Extra PC": [100, 1] }[$("kPlan").value]; if (p) { $("kPrice").value = p[0]; $("kPcs").value = p[1]; } };
   function waText(key) { return "Bonjour 👋\nMerci pour votre achat de Print Ready by HFT.\n\nVotre clé de licence :\n" + key + "\n\nOuvrez le panneau Print Ready dans Illustrator, collez la clé et cliquez sur Activer.\nLa clé fonctionne sur cet ordinateur uniquement.\n\nElhassan · HFT"; }
   function waUrl(phone, key) {
     var p = String(phone || "").replace(/[^0-9]/g, ""); if (p.indexOf("0") === 0) p = "212" + p.slice(1);
@@ -424,7 +442,86 @@ tr:hover td{background:rgba(255,255,255,.03)}
     });
   };
   lockCheck();
-  loadLocal(); render();
+
+  // ---------- price images ----------
+  var PLANS = [
+    { id: "launch", pcs: 1, def: 390, n: { fr: "Offre de lancement", ar: "عرض الإطلاق", en: "Launch offer" }, s: { fr: "1 PC · places limitées", ar: "جهاز واحد · عدد محدود", en: "1 PC · limited places" } },
+    { id: "designer", pcs: 1, def: 590, n: { fr: "Designer", ar: "مصمم", en: "Designer" }, s: { fr: "1 PC · licence à vie", ar: "جهاز واحد · ترخيص مدى الحياة", en: "1 PC · lifetime licence" } },
+    { id: "shop", pcs: 3, def: 1290, n: { fr: "Imprimerie", ar: "مطبعة", en: "Print shop" }, s: { fr: "3 PC · licence à vie", ar: "3 أجهزة · ترخيص مدى الحياة", en: "3 PCs · lifetime licence" } }
+  ];
+  var FEAT = {
+    fr: ["Vérifie et corrige avant impression, avec votre accord", "Fond perdu, format exact, CMJN, images", "Imposition cartes de visite SRA3 / A3", "Recouvrement bâche, billboard, mur", "Stickers, DTF et laser", "PDF prêt à imprimer, fichier plus léger", "Français · العربية · English"],
+    ar: ["يفحص ويصحح قبل الطباعة بموافقتك", "هامش القص، المقاس الصحيح، CMYK، الصور", "ترتيب بطاقات الأعمال SRA3 / A3", "تقسيم البانرات واللوحات الكبيرة والجدران", "ملصقات، DTF وليزر", "PDF جاهز للطباعة وملف أخف", "Français · العربية · English"],
+    en: ["Checks and fixes before print, with your approval", "Bleed, exact size, CMYK, images", "Business card imposition SRA3 / A3", "Tiling for banners, billboards, walls", "Stickers, DTF and laser", "Print-ready PDF, lighter file", "Français · العربية · English"]
+  };
+  var PT = { fr: ["Extension Adobe Illustrator", "MAD", "Paiement unique", "Commander sur WhatsApp"], ar: ["إضافة لبرنامج Adobe Illustrator", "درهم", "دفعة واحدة", "اطلب عبر واتساب"], en: ["Adobe Illustrator extension", "MAD", "One-time payment", "Order on WhatsApp"] };
+  var logoImg = new Image(); logoImg.src = document.querySelector('link[rel="icon"]').href;
+  function price(i) { var p = settings.prices && settings.prices[i]; return p > 0 ? p : PLANS[i].def; }
+  function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+  function drawPrice(i, L) {
+    var W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+    var c = cv.getContext("2d"), P = PLANS[i], rtl = L === "ar", F = rtl ? "Tahoma, Arial, sans-serif" : "Inter, Arial, sans-serif";
+    c.fillStyle = "#0e0b09"; c.fillRect(0, 0, W, H);
+    [[180, 160, 520, "rgba(254,105,7,.55)"], [960, 420, 460, "rgba(47,107,255,.28)"], [520, 1320, 520, "rgba(25,180,90,.22)"]].forEach(function (b) {
+      var g = c.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]); g.addColorStop(0, b[3]); g.addColorStop(1, "rgba(0,0,0,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    });
+    // glass card
+    rr(c, 70, 250, W - 140, 960, 48); c.fillStyle = "rgba(255,255,255,.07)"; c.fill(); c.strokeStyle = "rgba(255,255,255,.18)"; c.lineWidth = 2; c.stroke();
+    // header
+    if (logoImg.complete) c.drawImage(logoImg, 80, 70, 120, 120);
+    c.textAlign = "left"; c.fillStyle = "#fff"; c.font = "800 54px " + "Inter, Arial, sans-serif"; c.fillText("PRINT", 222, 135);
+    var pw = c.measureText("PRINT ").width; c.fillStyle = "#fe6907"; c.fillText("READY", 222 + pw, 135);
+    c.fillStyle = "rgba(255,255,255,.7)"; c.font = "500 26px Inter, Arial, sans-serif"; c.fillText("by HFT · " + (L === "ar" ? "Adobe Illustrator" : PT[L][0]), 224, 178);
+    c.direction = rtl ? "rtl" : "ltr"; c.textAlign = rtl ? "right" : "left";
+    var X = rtl ? W - 130 : 130;
+    // plan
+    c.fillStyle = "#fe6907"; c.font = "700 34px " + F; c.fillText(P.n[L].toUpperCase(), X, 340);
+    c.fillStyle = "rgba(255,255,255,.72)"; c.font = "500 28px " + F; c.fillText(P.s[L], X, 386);
+    // price
+    c.direction = "ltr"; c.textAlign = rtl ? "right" : "left";
+    c.fillStyle = "#fff"; c.font = "800 150px Inter, Arial, sans-serif";
+    var num = price(i).toLocaleString("fr-MA").replace(/ /g, " ");
+    c.fillText(num, X, 540); var nw = c.measureText(num).width;
+    c.font = "700 44px " + F; c.fillStyle = "rgba(255,255,255,.8)";
+    if (rtl) { c.textAlign = "right"; c.fillText(PT[L][1], X - nw - 20, 540); } else c.fillText(PT[L][1], X + nw + 18, 540);
+    c.direction = rtl ? "rtl" : "ltr"; c.textAlign = rtl ? "right" : "left";
+    c.font = "500 28px " + F; c.fillStyle = "#86efac"; c.fillText(PT[L][2], X, 590);
+    // line
+    c.fillStyle = "rgba(255,255,255,.14)"; c.fillRect(130, 630, W - 260, 2);
+    // features
+    c.font = "500 31px " + F;
+    FEAT[L].forEach(function (f, k) {
+      var y = 700 + k * 66, cx = rtl ? W - 144 : 144;
+      c.beginPath(); c.arc(cx, y - 10, 16, 0, Math.PI * 2); c.fillStyle = "rgba(254,105,7,.22)"; c.fill();
+      c.strokeStyle = "#fe6907"; c.lineWidth = 4; c.beginPath(); c.moveTo(cx - 7, y - 10); c.lineTo(cx - 2, y - 4); c.lineTo(cx + 8, y - 16); c.stroke();
+      c.fillStyle = "#f5f3f0"; c.fillText(f, rtl ? W - 180 : 180, y);
+    });
+    // footer button
+    c.direction = "ltr"; c.textAlign = "center";
+    rr(c, 160, 1240, W - 320, 74, 37); c.fillStyle = "#22c55e"; c.fill();
+    c.fillStyle = "#04220f"; c.font = "700 30px " + F; c.fillText(PT[L][3] + "  ·  \u2066+212 634 364 422\u2069", W / 2, 1288);
+    return cv;
+  }
+  function renderPrices() {
+    var L = $("pLang").value;
+    $("pGrid").innerHTML = PLANS.map(function (P, i) {
+      return '<div class="card c4 pcard"><img alt="" id="pImg' + i + '"><h3>' + esc(P.n.en) + " · " + esc(mad(price(i))) + '</h3><div class="sub">' + esc(P.s.en) + '</div><button class="btn or" data-dl="' + i + '" style="width:100%;margin-top:12px">Download image</button></div>';
+    }).join("");
+    PLANS.forEach(function (P, i) { $("pImg" + i).src = drawPrice(i, L).toDataURL("image/png"); });
+  }
+  $("pGrid").onclick = function (e) {
+    var b = e.target.closest("button[data-dl]"); if (!b) return;
+    var i = +b.getAttribute("data-dl"), L = $("pLang").value, a = document.createElement("a");
+    a.href = drawPrice(i, L).toDataURL("image/png"); a.download = "PrintReady_" + PLANS[i].id + "_" + L + ".png"; a.click();
+    toast("Image saved in Downloads");
+  };
+  $("pLang").onchange = renderPrices;
+  [0, 1, 2].forEach(function (i) {
+    $("pr" + i).oninput = function () { settings.prices = settings.prices || []; settings.prices[i] = +$("pr" + i).value || 0; putSettings(); renderPrices(); };
+  });
+  function initPrices() { [0, 1, 2].forEach(function (i) { $("pr" + i).value = price(i); }); renderPrices(); }
+  logoImg.onload = function () { if ($("pGrid").children.length) renderPrices(); };
+  loadLocal(); render(); initPrices();
   // private database (owner only)
   if (window.claude && claude.use) {
     claude.use("db").then(function (d) {
