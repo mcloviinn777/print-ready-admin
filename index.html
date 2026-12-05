@@ -216,6 +216,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
         <div class="row" style="align-items:flex-end;margin-top:4px">
           <div><label class="f" for="ribCih">RIB CIH Bank (shown on images)</label><input class="in mono" id="ribCih" inputmode="numeric" autocomplete="off" placeholder="24 digits"></div>
           <div><label class="f" for="ribAtt">RIB Attijariwafa bank (shown on images)</label><input class="in mono" id="ribAtt" inputmode="numeric" autocomplete="off" placeholder="24 digits"></div>
+          <div style="grid-column:1/-1"><label class="f" for="dlLink">Full version download link (sent with every key)</label><input class="in mono" id="dlLink" autocomplete="off" placeholder="https://drive.google.com/…"></div>
         </div>
         <div class="sub" style="margin-top:6px">Saved on this laptop only, never online. Leave empty to hide it.</div>
       </div>
@@ -390,7 +391,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
   $("kMid").oninput = function () { updKey(); updWa(); };
   $("kPcs").oninput = function () { if ($("kPlan").value === "Big print shop") $("kPrice").value = price(2) + (Math.max(4, +$("kPcs").value || 4) - 3) * extra(); };
   $("kPlan").onchange = function () { var p = { "Launch": [price(0), 1], "Designer": [price(1), 1], "Print shop": [price(2), 3], "Big print shop": [price(3), bigN()], "Extra PC": [extra(), 1] }[$("kPlan").value]; if (p) { $("kPrice").value = p[0]; $("kPcs").value = p[1]; } };
-  function waText(key) { return "Bonjour 👋\nMerci pour votre achat de Print Ready by HFT.\n\nVotre clé de licence :\n" + key + "\n\nOuvrez le panneau Print Ready dans Illustrator, collez la clé et cliquez sur Activer.\nLa clé fonctionne sur cet ordinateur uniquement.\n\nElhassan · HFT"; }
+  function waText(key) { var dl = settings.dlLink ? "1. Téléchargez la version complète :\n" + settings.dlLink + "\n2. Fermez Illustrator, dézippez et lancez install_windows.bat (ou install_mac.command).\n3. Ouvrez Fenêtre › Extensions › Print Ready, collez la clé et cliquez sur Activer.\n\n" : "Ouvrez le panneau Print Ready dans Illustrator, collez la clé et cliquez sur Activer.\n"; return "Bonjour 👋\nPaiement reçu, merci pour votre achat de Print Ready by HFT !\n\nVotre clé de licence :\n" + key + "\n\n" + dl + "La clé fonctionne sur cet ordinateur uniquement.\n\nElhassan · HFT"; }
   function waUrl(phone, key) {
     var p = String(phone || "").replace(/[^0-9]/g, ""); if (p.indexOf("0") === 0) p = "212" + p.slice(1);
     return "https://wa.me/" + p + "?text=" + encodeURIComponent(waText(key));
@@ -548,7 +549,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
   });
   function fmtRib(s) { s = String(s).replace(/\D/g, ""); return s.length === 24 ? s.slice(0, 3) + " " + s.slice(3, 6) + " " + s.slice(6, 22) + " " + s.slice(22) : s; }
   ["ribCih", "ribAtt"].forEach(function (k) { $(k).oninput = function () { settings[k] = $(k).value.replace(/\D/g, ""); putSettings(); renderPrices(); }; });
-  function initPrices() { $("ribCih").value = settings.ribCih || ""; $("ribAtt").value = settings.ribAtt || ""; [0, 1, 2].forEach(function (i) { $("pr" + i).value = price(i); }); $("pr3").value = extra(); renderPrices(); }
+  function initPrices() { $("ribCih").value = settings.ribCih || ""; $("ribAtt").value = settings.ribAtt || ""; $("dlLink").value = settings.dlLink || ""; $("dlLink").oninput = function () { settings.dlLink = $("dlLink").value.trim(); putSettings(); updWa(); }; [0, 1, 2].forEach(function (i) { $("pr" + i).value = price(i); }); $("pr3").value = extra(); renderPrices(); }
   logoImg.onload = function () { if ($("pGrid").children.length) renderPrices(); };
   loadLocal(); render(); initPrices();
   // private database (owner only)
