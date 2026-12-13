@@ -208,7 +208,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
     <!-- PRICES -->
     <section class="view" id="v-prices">
-      <h2 class="vt">Prices<small>Monthly subscription · yearly = 10 months · 48 h test</small></h2>
+      <h2 class="vt">Prices<small>Monthly subscription · 48 h test · nothing else free</small></h2>
       <div class="card" style="margin-bottom:14px">
         <div class="row" style="align-items:flex-end">
           <div><label class="f" for="pLang">Image language</label><select class="in" id="pLang"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option></select></div>
@@ -249,7 +249,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
             <div><label class="f" for="kPlan">Plan</label><select class="in" id="kPlan"><option value="Designer">Designer · 1 PC</option><option value="Print shop">Print shop · 3 PCs</option><option value="Big print shop">Big print shop · 4+ PCs</option><option value="Extra PC">Extra PC</option></select></div>
           </div>
           <div class="row">
-            <div><label class="f" for="kPer">Period</label><select class="in" id="kPer"><option value="month">Monthly</option><option value="year">Yearly (2 months free)</option><option value="trial">Test · 48 h</option><option value="life">Lifetime (old one-time clients)</option></select></div>
+            <div><label class="f" for="kPer">Period</label><select class="in" id="kPer"><option value="month">Monthly</option><option value="year">Yearly (12 months, no discount)</option><option value="trial">Test · 48 h</option><option value="life">Lifetime (old one-time clients)</option></select></div>
             <div><label class="f" for="kUntil">Key works until</label><input class="in" id="kUntil" type="date"></div>
           </div>
           <div class="row">
@@ -472,7 +472,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     var base = old && !isLife(old) && old.per !== "trial" && old.exp >= today() ? old.exp : today();
     $("kUntil").value = dayISO(base + (per === "year" ? 365 : 30));
   }
-  function autoPrice() { var per = $("kPer").value; if (per === "trial") $("kPrice").value = 0; else if (per !== "life") $("kPrice").value = monthly() * (per === "year" ? 10 : 1); }
+  function autoPrice() { var per = $("kPer").value; if (per === "trial") $("kPrice").value = 0; else if (per !== "life") $("kPrice").value = monthly() * (per === "year" ? 12 : 1); }
   function formChanged() { autoUntil(); autoPrice(); updKey(); updWa(); }
   $("kMid").oninput = formChanged;
   $("kPer").onchange = function () { if ($("kPer").value === "trial") $("kPaid").value = "1"; formChanged(); };
@@ -488,10 +488,10 @@ tr:hover td{background:rgba(255,255,255,.03)}
     formChanged(); toast("Check the period and the date, then Save");
   }
   function remindText(c) {
-    var mo = c.per === "month" && c.price > 0 ? +c.price : c.per === "year" && c.price > 0 ? Math.round(c.price / 10) : price(0);
+    var mo = c.per === "month" && c.price > 0 ? +c.price : c.per === "year" && c.price > 0 ? Math.round(c.price / 12) : price(0);
     var end = isLife(c) ? "" : dayFR(c.exp), ended = !isLife(c) && left(c) < 0, trial = c.per === "trial";
     return "Bonjour 👋\n" + (trial ? "Votre test de 48 h de Print Ready " + (ended ? "est terminé." : "se termine le " + (c.h != null ? hourFR(c.h) : end) + ".") : "Votre abonnement Print Ready " + (ended ? "a pris fin le " : "se termine le ") + end + ".") +
-      "\n\nPour continuer :\n• " + mad(mo) + " / mois\n• " + mad(mo * 10) + " / an : 2 mois offerts\n\nVirement CIH Bank ou Attijariwafa bank, puis envoyez-moi le reçu ici : je vous envoie la nouvelle clé tout de suite.\n\nElhassan · HFT";
+      "\n\nPour continuer : " + mad(mo) + " / mois\n\nVirement CIH Bank ou Attijariwafa bank, puis envoyez-moi le reçu ici : je vous envoie la nouvelle clé tout de suite.\n\nElhassan · HFT";
   }
   function remindUrl(c) { var p = String(c.phone || "").replace(/[^0-9]/g, ""); if (p.indexOf("0") === 0) p = "212" + p.slice(1); return "https://wa.me/" + p + "?text=" + encodeURIComponent(remindText(c)); }
   function waText(key, c) {
@@ -572,7 +572,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
   lockCheck();
 
   // ---------- price images ----------
-  // subscription plans (MAD per month). Yearly = 10 × monthly (2 months free).
+  // subscription plans (MAD per month). No discounts, only a 48 h test.
   var PLANS = [
     { id: "designer", pcs: 1, def: 150, n: { fr: "Designer", ar: "مصمم", en: "Designer" }, s: { fr: "1 PC · sans engagement", ar: "جهاز واحد · بدون التزام", en: "1 PC · no commitment" } },
     { id: "shop", pcs: 3, def: 249, n: { fr: "Imprimerie", ar: "مطبعة", en: "Print shop" }, s: { fr: "3 PC · sans engagement", ar: "3 أجهزة · بدون التزام", en: "3 PCs · no commitment" } },
@@ -585,7 +585,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     ar: ["يفحص ويصحح قبل الطباعة بموافقتك", "هامش القص، المقاس الصحيح، CMYK، الصور", "ترتيب بطاقات الأعمال SRA3 / A3", "تقسيم البانرات واللوحات الكبيرة والجدران", "ملصقات، DTF وليزر", "PDF جاهز للطباعة وملف أخف", "Français · العربية · English"],
     en: ["Checks and fixes before print, with your approval", "Bleed, exact size, CMYK, images", "Business card imposition SRA3 / A3", "Tiling for banners, billboards, walls", "Stickers, DTF and laser", "Print-ready PDF, lighter file", "Français · العربية · English"]
   };
-  var PT = { fr: ["Extension Adobe Illustrator", "MAD / mois", "ou {y} / an · 2 mois offerts · test 48 h", "Commander sur WhatsApp", "Virement : CIH Bank · Attijariwafa bank"], ar: ["إضافة لبرنامج Adobe Illustrator", "درهم / شهر", "أو {y} / سنة · شهران مجاناً · تجربة 48 ساعة", "اطلب عبر واتساب", "تحويل بنكي: CIH Bank · Attijariwafa bank"], en: ["Adobe Illustrator extension", "MAD / month", "or {y} / year · 2 months free · 48 h test", "Order on WhatsApp", "Bank transfer: CIH Bank · Attijariwafa bank"] };
+  var PT = { fr: ["Extension Adobe Illustrator", "MAD / mois", "Abonnement mensuel · test 48 h avant de payer", "Commander sur WhatsApp", "Virement : CIH Bank · Attijariwafa bank"], ar: ["إضافة لبرنامج Adobe Illustrator", "درهم / شهر", "اشتراك شهري · تجربة 48 ساعة قبل الدفع", "اطلب عبر واتساب", "تحويل بنكي: CIH Bank · Attijariwafa bank"], en: ["Adobe Illustrator extension", "MAD / month", "Monthly subscription · 48 h test before paying", "Order on WhatsApp", "Bank transfer: CIH Bank · Attijariwafa bank"] };
   var logoImg = new Image(); logoImg.src = document.querySelector('link[rel="icon"]').href;
   function price(i) { if (PLANS[i].big) return price(1) + (bigN() - 3) * extra(); var p = settings.sub && settings.sub[i]; return p > 0 ? p : PLANS[i].def; }
   function sub(P, L) { return P.s[L].replace("{n}", bigN()); }
