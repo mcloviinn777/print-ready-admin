@@ -163,7 +163,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
         <div class="card c4 green">
           <h3>Printers joined</h3><div class="sub">activated keys</div>
           <div class="big" id="sCli">0</div>
-          <div style="margin-top:14px;font-size:13px">Paying now: <b id="sAct">0</b> · On free trial: <b id="sTri">0</b></div>
+          <div style="margin-top:14px;font-size:13px">Paying now: <b id="sAct">0</b> · On 48 h test: <b id="sTri">0</b></div>
           <div style="margin-top:6px;font-size:13px">PCs licensed: <b id="sPcs">0</b> · New this month: <b id="sNew">0</b></div>
           <button class="btn" data-go="keys" style="margin-top:14px;background:rgba(0,0,0,.25);color:#fff">+ New key</button>
         </div>
@@ -185,7 +185,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
     <!-- CLIENTS -->
     <section class="view" id="v-clients">
-      <h2 class="vt">Printers<small>Every subscriber, trial and old lifetime client</small></h2>
+      <h2 class="vt">Printers<small>Every subscriber, 48 h test and old lifetime client</small></h2>
       <div class="card c12">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div><h3>Printers</h3><div class="sub" id="cCount">0 printers</div></div>
@@ -208,7 +208,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
     <!-- PRICES -->
     <section class="view" id="v-prices">
-      <h2 class="vt">Prices<small>Monthly subscription · yearly = 10 months · 14 days free</small></h2>
+      <h2 class="vt">Prices<small>Monthly subscription · yearly = 10 months · 48 h test</small></h2>
       <div class="card" style="margin-bottom:14px">
         <div class="row" style="align-items:flex-end">
           <div><label class="f" for="pLang">Image language</label><select class="in" id="pLang"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option></select></div>
@@ -249,11 +249,11 @@ tr:hover td{background:rgba(255,255,255,.03)}
             <div><label class="f" for="kPlan">Plan</label><select class="in" id="kPlan"><option value="Designer">Designer · 1 PC</option><option value="Print shop">Print shop · 3 PCs</option><option value="Big print shop">Big print shop · 4+ PCs</option><option value="Extra PC">Extra PC</option></select></div>
           </div>
           <div class="row">
-            <div><label class="f" for="kPer">Period</label><select class="in" id="kPer"><option value="month">Monthly</option><option value="year">Yearly (2 months free)</option><option value="trial">Free trial · 14 days</option><option value="life">Lifetime (old one-time clients)</option></select></div>
+            <div><label class="f" for="kPer">Period</label><select class="in" id="kPer"><option value="month">Monthly</option><option value="year">Yearly (2 months free)</option><option value="trial">Test · 48 h</option><option value="life">Lifetime (old one-time clients)</option></select></div>
             <div><label class="f" for="kUntil">Key works until</label><input class="in" id="kUntil" type="date"></div>
           </div>
           <div class="row">
-            <div><label class="f" for="kPrice">Price (MAD)</label><input class="in" id="kPrice" type="number" min="0" value="99"></div>
+            <div><label class="f" for="kPrice">Price (MAD)</label><input class="in" id="kPrice" type="number" min="0" value="150"></div>
             <div><label class="f" for="kPcs">PCs</label><input class="in" id="kPcs" type="number" min="1" value="1"></div>
             <div><label class="f" for="kPaid">Paid already</label><select class="in" id="kPaid"><option value="1">Yes</option><option value="0">Not yet</option></select></div>
             <div><label class="f" for="kPay">Paid by</label><select class="in" id="kPay"><option>CIH Bank</option><option>Attijariwafa bank</option><option>Cash</option><option>Other</option></select></div>
@@ -268,7 +268,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
           <h3>How it works</h3>
           <div style="font-size:14px;line-height:1.6;margin-top:10px">
             1. The printer installs Print Ready and presses <b>Get a key</b>: you get their Machine ID on WhatsApp.<br>
-            2. New printer: give a <b>free 14-day trial</b> key, no payment.<br>
+            2. New printer: give a <b>48 h test</b> key (period "Test · 48 h"). Nothing else is free.<br>
             3. When they pay (month or year), paste the ID, pick the period: the key works until the date shown.<br>
             4. Save: the printer is added (or renewed) and the key is copied.<br>
             5. Send it with the WhatsApp button (French message ready).<br>
@@ -306,25 +306,30 @@ tr:hover td{background:rgba(255,255,255,.03)}
   function hexOf(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function keyPair() { if (_kpFor !== LSECRET) { var seed = nacl.hash(new TextEncoder().encode("PR-ED25519-v1|" + LSECRET)).subarray(0, 32); _kp = nacl.sign.keyPair.fromSeed(seed); _kpFor = LSECRET; } return _kp; }
   // exp = last valid day (days since 1 Jan 2026). No exp = old lifetime key (one-time clients).
-  function keyFor(mid, exp) {
+  // h = 48 h test: valid until that exact hour (hours since 1 Jan 2026 UTC)
+  function keyFor(mid, exp, h) {
     if (!LSECRET) return "";
     var kp = keyPair(); if (hexOf(kp.publicKey) !== LPUB) return "";
-    var life = exp == null, msg = life ? mid : mid + "|" + exp;
+    var life = exp == null && h == null, msg = life ? mid : h != null ? mid + "|h" + h : mid + "|" + exp;
     var sig = nacl.sign.detached(new TextEncoder().encode(msg), kp.secretKey), b = sig;
-    if (!life) { b = new Uint8Array(66); b.set(sig); b[64] = (exp >> 8) & 255; b[65] = exp & 255; }
+    if (h != null) { b = new Uint8Array(67); b.set(sig); b[64] = (h >> 16) & 255; b[65] = (h >> 8) & 255; b[66] = h & 255; }
+    else if (!life) { b = new Uint8Array(66); b.set(sig); b[64] = (exp >> 8) & 255; b[65] = exp & 255; }
     return b32enc(b).match(/.{1,8}/g).join("-");
   }
   var EPOCH = Date.UTC(2026, 0, 1);
   function dayNum(d) { return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5); }
   function today() { return dayNum(new Date()); }
+  function nowH() { return Math.floor((Date.now() - EPOCH) / 36e5); }
+  function hourFR(h) { var d = new Date(EPOCH + h * 36e5); return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " + ("0" + d.getHours()).slice(-2) + ":00"; }
   function dayISO(n) { return new Date(EPOCH + n * 864e5).toISOString().slice(0, 10); }
   function dayFR(n) { var s = dayISO(n); return s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4); }
   function isoDay(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - EPOCH) / 864e5) : null; }
   function isLife(c) { return c.exp == null; }
-  function left(c) { return isLife(c) ? Infinity : c.exp - today(); }
+  function left(c) { return isLife(c) ? Infinity : c.h != null ? (nowH() >= c.h ? -1 : 0) : c.exp - today(); }
   function status(c) {
     if (isLife(c)) return '<span class="pill">Lifetime</span>';
     var l = left(c);
+    if (c.h != null) return nowH() >= c.h ? '<span class="pill bad">Test ended</span>' : '<span class="pill wait">Test · ' + (c.h - nowH()) + " h left</span>";
     if (l < 0) return '<span class="pill bad">Ended ' + esc(dayFR(c.exp)) + "</span>";
     if (l <= 7) return '<span class="pill wait">' + (l === 0 ? "Ends today" : l + " day" + (l === 1 ? "" : "s") + " left") + "</span>";
     return '<span class="pill ok">Until ' + esc(dayFR(c.exp)) + "</span>";
@@ -449,9 +454,11 @@ tr:hover td{background:rgba(255,255,255,.03)}
     var dup = m && clients.find(function (c) { return c.mid === m; });
     $("kWarn").textContent = $("kMid").value && !m ? "This does not look like a Machine ID (PR- followed by 8 characters)." : dup ? "Already in your list: " + (dup.name || "a printer") + " (" + dup.date.slice(0, 10) + "). Saving will update it." : "";
   }
-  function perLabel(p) { return { month: "monthly", year: "yearly", trial: "free trial", life: "lifetime" }[p] || "lifetime"; }
-  function curExp() { return $("kPer").value === "life" ? null : isoDay($("kUntil").value); }
-  function curKey(m) { var e = curExp(); return $("kPer").value !== "life" && e == null ? "—" : keyFor(m, e); }
+  function perLabel(p) { return { month: "monthly", year: "yearly", trial: "48 h test", life: "lifetime" }[p] || "lifetime"; }
+  var TEST_H = null; // end hour of the 48 h test shown in the form
+  function curH() { return $("kPer").value === "trial" ? TEST_H : null; }
+  function curExp() { var p = $("kPer").value; return p === "life" ? null : p === "trial" ? (TEST_H == null ? null : dayNum(new Date(EPOCH + TEST_H * 36e5))) : isoDay($("kUntil").value); }
+  function curKey(m) { var e = curExp(); return $("kPer").value !== "life" && e == null ? "—" : keyFor(m, e, curH()); }
   function monthly() {
     var pl = $("kPlan").value, n = +$("kPcs").value || 1;
     return pl === "Designer" ? price(0) : pl === "Print shop" ? price(1) : pl === "Big print shop" ? price(1) + (Math.max(4, n) - 3) * extra() : extra() * Math.max(1, n);
@@ -460,9 +467,10 @@ tr:hover td{background:rgba(255,255,255,.03)}
   function autoUntil() {
     var per = $("kPer").value, m = cleanMid($("kMid").value), old = m && clients.find(function (c) { return c.mid === m; });
     if (per === "life") { $("kUntil").value = ""; $("kUntil").disabled = true; return; }
+    if (per === "trial") { TEST_H = nowH() + 48; $("kUntil").value = dayISO(dayNum(new Date(EPOCH + TEST_H * 36e5))); $("kUntil").disabled = true; return; }
     $("kUntil").disabled = false;
-    var base = old && !isLife(old) && old.per !== "trial" && old.exp >= today() && per !== "trial" ? old.exp : today();
-    $("kUntil").value = dayISO(base + (per === "year" ? 365 : per === "trial" ? 14 : 30));
+    var base = old && !isLife(old) && old.per !== "trial" && old.exp >= today() ? old.exp : today();
+    $("kUntil").value = dayISO(base + (per === "year" ? 365 : 30));
   }
   function autoPrice() { var per = $("kPer").value; if (per === "trial") $("kPrice").value = 0; else if (per !== "life") $("kPrice").value = monthly() * (per === "year" ? 10 : 1); }
   function formChanged() { autoUntil(); autoPrice(); updKey(); updWa(); }
@@ -482,14 +490,14 @@ tr:hover td{background:rgba(255,255,255,.03)}
   function remindText(c) {
     var mo = c.per === "month" && c.price > 0 ? +c.price : c.per === "year" && c.price > 0 ? Math.round(c.price / 10) : price(0);
     var end = isLife(c) ? "" : dayFR(c.exp), ended = !isLife(c) && left(c) < 0, trial = c.per === "trial";
-    return "Bonjour 👋\n" + (trial ? "Votre essai gratuit de Print Ready " + (ended ? "s'est terminé le " : "se termine le ") + end + "." : "Votre abonnement Print Ready " + (ended ? "a pris fin le " : "se termine le ") + end + ".") +
+    return "Bonjour 👋\n" + (trial ? "Votre test de 48 h de Print Ready " + (ended ? "est terminé." : "se termine le " + (c.h != null ? hourFR(c.h) : end) + ".") : "Votre abonnement Print Ready " + (ended ? "a pris fin le " : "se termine le ") + end + ".") +
       "\n\nPour continuer :\n• " + mad(mo) + " / mois\n• " + mad(mo * 10) + " / an : 2 mois offerts\n\nVirement CIH Bank ou Attijariwafa bank, puis envoyez-moi le reçu ici : je vous envoie la nouvelle clé tout de suite.\n\nElhassan · HFT";
   }
   function remindUrl(c) { var p = String(c.phone || "").replace(/[^0-9]/g, ""); if (p.indexOf("0") === 0) p = "212" + p.slice(1); return "https://wa.me/" + p + "?text=" + encodeURIComponent(remindText(c)); }
   function waText(key, c) {
-    if (!c) { var o = clients.find(function (x) { return x.mid === cleanMid($("kMid").value); }); c = { per: $("kPer").value, exp: curExp(), renew: !!o && (o.key !== key || pays(o).length > 1) }; }
-    var until = c.exp == null ? "" : "Valable jusqu'au " + dayFR(c.exp) + ".\n", life = c.exp == null;
-    var head = c.per === "trial" ? "Bonjour 👋\nVoici votre clé d'essai gratuit Print Ready by HFT (14 jours) :\n" : c.renew && !life ? "Bonjour 👋\nPaiement reçu, merci ! Votre abonnement Print Ready est renouvelé.\n\nVotre nouvelle clé :\n" : "Bonjour 👋\nPaiement reçu, merci pour votre abonnement Print Ready by HFT !\n\nVotre clé :\n";
+    if (!c) { var o = clients.find(function (x) { return x.mid === cleanMid($("kMid").value); }); c = { per: $("kPer").value, exp: curExp(), h: curH(), renew: !!o && o.per !== "trial" && $("kPer").value !== "trial" && (o.key !== key || pays(o).length > 1) }; }
+    var until = c.h != null ? "Valable 48 h, jusqu'au " + hourFR(c.h) + ".\n" : c.exp == null ? "" : "Valable jusqu'au " + dayFR(c.exp) + ".\n", life = c.exp == null && c.h == null;
+    var head = c.per === "trial" ? "Bonjour 👋\nVoici votre clé de test Print Ready by HFT (48 h) :\n" : c.renew && !life ? "Bonjour 👋\nPaiement reçu, merci ! Votre abonnement Print Ready est renouvelé.\n\nVotre nouvelle clé :\n" : "Bonjour 👋\nPaiement reçu, merci pour votre abonnement Print Ready by HFT !\n\nVotre clé :\n";
     var how = c.renew && !life ? "Dans Illustrator, ouvrez Print Ready, collez la nouvelle clé et cliquez sur Activer.\n" : null;
     return waTextOld(key, head, until, how);
   }
@@ -501,7 +509,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
   $("kSave").onclick = function () {
     var m = cleanMid($("kMid").value); if (!m) { toast("Paste a Machine ID first"); $("kMid").focus(); return; }
     var per = $("kPer").value, exp = curExp(); if (per !== "life" && exp == null) { toast("Pick the end date"); $("kUntil").focus(); return; }
-    var old = clients.find(function (c) { return c.mid === m; }), key = keyFor(m, exp), now = new Date().toISOString();
+    var old = clients.find(function (c) { return c.mid === m; }), hh = curH(), key = keyFor(m, exp, hh), now = new Date().toISOString();
     var pay = { d: now, amt: +$("kPrice").value || 0, paid: $("kPaid").value === "1", per: per, exp: exp };
     var hist = old ? pays(old).map(function (p) { return Object.assign({}, p); }) : [];
     if (old && old.key === key && hist.length) hist[hist.length - 1] = Object.assign(hist[hist.length - 1], { amt: pay.amt, paid: pay.paid }); // same key: just an edit
@@ -509,10 +517,10 @@ tr:hover td{background:rgba(255,255,255,.03)}
     var c = {
       id: old ? old.id : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       mid: m, key: key, name: $("kName").value.trim(), phone: $("kPhone").value.trim(), city: $("kCity").value.trim(),
-      plan: $("kPlan").value, price: pay.amt, pcs: +$("kPcs").value || 1, paid: pay.paid, per: per, exp: exp, pays: hist,
+      plan: $("kPlan").value, price: pay.amt, pcs: +$("kPcs").value || 1, paid: pay.paid, per: per, exp: exp, h: hh, pays: hist,
       pay: $("kPay").value, note: $("kNote").value.trim(), date: old ? old.date : now
     };
-    put(c); copy(c.key); toast((old ? "Renewed" : "Saved") + (exp == null ? "" : " until " + dayFR(exp)) + " · key copied");
+    put(c); copy(c.key); toast((old ? "Renewed" : "Saved") + (hh != null ? " · test until " + hourFR(hh) : exp == null ? "" : " until " + dayFR(exp)) + " · key copied");
   };
   function updWa() { var m = cleanMid($("kMid").value); $("kWa").href = m ? waUrl($("kPhone").value, curKey(m)) : "#"; }
   $("kWa").onclick = function (e) {
@@ -566,7 +574,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
   // ---------- price images ----------
   // subscription plans (MAD per month). Yearly = 10 × monthly (2 months free).
   var PLANS = [
-    { id: "designer", pcs: 1, def: 99, n: { fr: "Designer", ar: "مصمم", en: "Designer" }, s: { fr: "1 PC · sans engagement", ar: "جهاز واحد · بدون التزام", en: "1 PC · no commitment" } },
+    { id: "designer", pcs: 1, def: 150, n: { fr: "Designer", ar: "مصمم", en: "Designer" }, s: { fr: "1 PC · sans engagement", ar: "جهاز واحد · بدون التزام", en: "1 PC · no commitment" } },
     { id: "shop", pcs: 3, def: 249, n: { fr: "Imprimerie", ar: "مطبعة", en: "Print shop" }, s: { fr: "3 PC · sans engagement", ar: "3 أجهزة · بدون التزام", en: "3 PCs · no commitment" } },
     { id: "bigshop", big: true, n: { fr: "Grande imprimerie", ar: "مطبعة كبيرة", en: "Big print shop" }, s: { fr: "{n} PC · sans engagement", ar: "{n} أجهزة · بدون التزام", en: "{n} PCs · no commitment" } }
   ];
@@ -577,7 +585,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     ar: ["يفحص ويصحح قبل الطباعة بموافقتك", "هامش القص، المقاس الصحيح، CMYK، الصور", "ترتيب بطاقات الأعمال SRA3 / A3", "تقسيم البانرات واللوحات الكبيرة والجدران", "ملصقات، DTF وليزر", "PDF جاهز للطباعة وملف أخف", "Français · العربية · English"],
     en: ["Checks and fixes before print, with your approval", "Bleed, exact size, CMYK, images", "Business card imposition SRA3 / A3", "Tiling for banners, billboards, walls", "Stickers, DTF and laser", "Print-ready PDF, lighter file", "Français · العربية · English"]
   };
-  var PT = { fr: ["Extension Adobe Illustrator", "MAD / mois", "ou {y} / an · 2 mois offerts · 14 jours gratuits", "Commander sur WhatsApp", "Virement : CIH Bank · Attijariwafa bank"], ar: ["إضافة لبرنامج Adobe Illustrator", "درهم / شهر", "أو {y} / سنة · شهران مجاناً · 14 يوماً مجاناً", "اطلب عبر واتساب", "تحويل بنكي: CIH Bank · Attijariwafa bank"], en: ["Adobe Illustrator extension", "MAD / month", "or {y} / year · 2 months free · 14 days free", "Order on WhatsApp", "Bank transfer: CIH Bank · Attijariwafa bank"] };
+  var PT = { fr: ["Extension Adobe Illustrator", "MAD / mois", "ou {y} / an · 2 mois offerts · test 48 h", "Commander sur WhatsApp", "Virement : CIH Bank · Attijariwafa bank"], ar: ["إضافة لبرنامج Adobe Illustrator", "درهم / شهر", "أو {y} / سنة · شهران مجاناً · تجربة 48 ساعة", "اطلب عبر واتساب", "تحويل بنكي: CIH Bank · Attijariwafa bank"], en: ["Adobe Illustrator extension", "MAD / month", "or {y} / year · 2 months free · 48 h test", "Order on WhatsApp", "Bank transfer: CIH Bank · Attijariwafa bank"] };
   var logoImg = new Image(); logoImg.src = document.querySelector('link[rel="icon"]').href;
   function price(i) { if (PLANS[i].big) return price(1) + (bigN() - 3) * extra(); var p = settings.sub && settings.sub[i]; return p > 0 ? p : PLANS[i].def; }
   function sub(P, L) { return P.s[L].replace("{n}", bigN()); }
