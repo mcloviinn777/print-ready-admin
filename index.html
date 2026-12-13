@@ -70,6 +70,8 @@ button,input,select{font:inherit;color:inherit}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;background:var(--glass2)}
 .pill.ok{background:rgba(34,197,94,.18);color:#86efac}
 .pill.wait{background:rgba(255,106,26,.18);color:#fdba74}
+.pill.bad{background:rgba(239,68,68,.2);color:#fca5a5}
+.ren{display:flex;flex-direction:column;gap:8px;margin-top:10px}.ren>div{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.05)}
 label.f{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
 .in{width:100%;padding:11px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.12);background:rgba(0,0,0,.22);outline:0;font-size:14px;transition:border-color .2s,box-shadow .2s}
 .in:focus{box-shadow:0 0 0 4px rgba(254,105,7,.18)}
@@ -156,12 +158,18 @@ tr:hover td{background:rgba(255,255,255,.03)}
           <div class="big" id="sRev">0 <small style="color:rgba(255,255,255,.8)">MAD</small></div>
           <div style="margin-top:14px;font-size:13px">This month: <b id="sRevM">0 MAD</b></div>
           <div style="margin-top:6px;font-size:13px">Waiting for payment: <b id="sWait">0 MAD</b></div>
+          <div style="margin-top:6px;font-size:13px">Monthly recurring: <b id="sMrr">0 MAD</b></div>
         </div>
         <div class="card c4 green">
           <h3>Printers joined</h3><div class="sub">activated keys</div>
           <div class="big" id="sCli">0</div>
-          <div style="margin-top:14px;font-size:13px">PCs licensed: <b id="sPcs">0</b> · New this month: <b id="sNew">0</b></div>
+          <div style="margin-top:14px;font-size:13px">Paying now: <b id="sAct">0</b> · On free trial: <b id="sTri">0</b></div>
+          <div style="margin-top:6px;font-size:13px">PCs licensed: <b id="sPcs">0</b> · New this month: <b id="sNew">0</b></div>
           <button class="btn" data-go="keys" style="margin-top:14px;background:rgba(0,0,0,.25);color:#fff">+ New key</button>
+        </div>
+        <div class="card c12">
+          <h3>Renewals</h3><div class="sub" id="renN">ended or ending in the next 7 days</div>
+          <div class="ren" id="ren"></div>
         </div>
         <div class="card c7">
           <h3>Sales per month</h3><div class="sub">MAD, last 6 months</div>
@@ -177,7 +185,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
     <!-- CLIENTS -->
     <section class="view" id="v-clients">
-      <h2 class="vt">Printers<small>Everyone who bought a licence</small></h2>
+      <h2 class="vt">Printers<small>Every subscriber, trial and old lifetime client</small></h2>
       <div class="card c12">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px">
           <div><h3>Printers</h3><div class="sub" id="cCount">0 printers</div></div>
@@ -190,7 +198,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
         </div>
         <div class="tw" style="margin-top:12px">
           <table>
-            <thead><tr><th>Printer</th><th>Phone</th><th>City</th><th>Plan</th><th>PCs</th><th>Price</th><th>Paid by</th><th>Machine ID</th><th>Key</th><th>Date</th><th>Paid</th><th></th></tr></thead>
+            <thead><tr><th>Printer</th><th>Phone</th><th>City</th><th>Plan</th><th>PCs</th><th>Price</th><th>Paid by</th><th>Subscription</th><th>Machine ID</th><th>Key</th><th>Joined</th><th>Paid</th><th></th></tr></thead>
             <tbody id="tb"></tbody>
           </table>
           <div class="empty" id="tEmpty">No printers yet. Generate a key to add the first one.</div>
@@ -200,16 +208,15 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
     <!-- PRICES -->
     <section class="view" id="v-prices">
-      <h2 class="vt">Prices<small>Download a price image and send it on WhatsApp</small></h2>
+      <h2 class="vt">Prices<small>Monthly subscription · yearly = 10 months · 14 days free</small></h2>
       <div class="card" style="margin-bottom:14px">
         <div class="row" style="align-items:flex-end">
           <div><label class="f" for="pLang">Image language</label><select class="in" id="pLang"><option value="fr">Français</option><option value="ar">العربية</option><option value="en">English</option></select></div>
-          <div><label class="f" for="pr0">Launch offer (MAD)</label><input class="in" id="pr0" type="number" min="0"></div>
-          <div><label class="f" for="pr1">Designer · 1 PC (MAD)</label><input class="in" id="pr1" type="number" min="0"></div>
-          <div><label class="f" for="pr2">Print shop · 3 PCs (MAD)</label><input class="in" id="pr2" type="number" min="0"></div>
+          <div><label class="f" for="pr1">Designer · 1 PC (MAD / month)</label><input class="in" id="pr1" type="number" min="0"></div>
+          <div><label class="f" for="pr2">Print shop · 3 PCs (MAD / month)</label><input class="in" id="pr2" type="number" min="0"></div>
         </div>
         <div class="row" style="align-items:flex-end;margin-top:4px">
-          <div><label class="f" for="pr3">Each extra PC after 3 (MAD)</label><input class="in" id="pr3" type="number" min="0"></div>
+          <div><label class="f" for="pr3">Each extra PC after 3 (MAD / month)</label><input class="in" id="pr3" type="number" min="0"></div>
           <div><label class="f" for="pBigN">Big print shop: number of PCs</label><input class="in" id="pBigN" type="number" min="4" value="5"></div>
           <div class="sub" id="pBigTxt" style="padding-bottom:12px"></div>
         </div>
@@ -225,7 +232,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
 
     <!-- KEYS -->
     <section class="view" id="v-keys">
-      <h2 class="vt">New licence key<small>Paste a Machine ID, save, send</small></h2>
+      <h2 class="vt">New key / renewal<small>Paste a Machine ID, pick the period, save, send</small></h2>
       <div class="grid">
         <div class="card c7">
           <h3>New licence key</h3><div class="sub">Paste the Machine ID the printer sent you on WhatsApp</div>
@@ -239,10 +246,14 @@ tr:hover td{background:rgba(255,255,255,.03)}
           </div>
           <div class="row">
             <div><label class="f" for="kCity">City</label><input class="in" id="kCity" placeholder="Casablanca"></div>
-            <div><label class="f" for="kPlan">Plan</label><select class="in" id="kPlan"><option value="Launch">Launch offer</option><option value="Designer">Designer · 1 PC</option><option value="Print shop">Print shop · 3 PCs</option><option value="Big print shop">Big print shop · 4+ PCs</option><option value="Extra PC">Extra PC / transfer</option></select></div>
+            <div><label class="f" for="kPlan">Plan</label><select class="in" id="kPlan"><option value="Designer">Designer · 1 PC</option><option value="Print shop">Print shop · 3 PCs</option><option value="Big print shop">Big print shop · 4+ PCs</option><option value="Extra PC">Extra PC</option></select></div>
           </div>
           <div class="row">
-            <div><label class="f" for="kPrice">Price (MAD)</label><input class="in" id="kPrice" type="number" min="0" value="390"></div>
+            <div><label class="f" for="kPer">Period</label><select class="in" id="kPer"><option value="month">Monthly</option><option value="year">Yearly (2 months free)</option><option value="trial">Free trial · 14 days</option><option value="life">Lifetime (old one-time clients)</option></select></div>
+            <div><label class="f" for="kUntil">Key works until</label><input class="in" id="kUntil" type="date"></div>
+          </div>
+          <div class="row">
+            <div><label class="f" for="kPrice">Price (MAD)</label><input class="in" id="kPrice" type="number" min="0" value="99"></div>
             <div><label class="f" for="kPcs">PCs</label><input class="in" id="kPcs" type="number" min="1" value="1"></div>
             <div><label class="f" for="kPaid">Paid already</label><select class="in" id="kPaid"><option value="1">Yes</option><option value="0">Not yet</option></select></div>
             <div><label class="f" for="kPay">Paid by</label><select class="in" id="kPay"><option>CIH Bank</option><option>Attijariwafa bank</option><option>Cash</option><option>Other</option></select></div>
@@ -256,13 +267,14 @@ tr:hover td{background:rgba(255,255,255,.03)}
         <div class="card c5 blue">
           <h3>How it works</h3>
           <div style="font-size:14px;line-height:1.6;margin-top:10px">
-            1. The printer installs Print Ready and presses <b>Buy</b>: you get their Machine ID on WhatsApp.<br>
-            2. They pay first.<br>
-            3. Paste the ID here: the key appears instantly.<br>
-            4. Save: the printer is added to your list and the key is copied.<br>
-            5. Send it with the WhatsApp button (French message ready).
+            1. The printer installs Print Ready and presses <b>Get a key</b>: you get their Machine ID on WhatsApp.<br>
+            2. New printer: give a <b>free 14-day trial</b> key, no payment.<br>
+            3. When they pay (month or year), paste the ID, pick the period: the key works until the date shown.<br>
+            4. Save: the printer is added (or renewed) and the key is copied.<br>
+            5. Send it with the WhatsApp button (French message ready).<br>
+            6. Overview › <b>Renewals</b> shows who ends this week: press Remind, then Renew when they pay.
           </div>
-          <div style="margin-top:14px;font-size:12px;color:rgba(255,255,255,.8)">One key works on one computer only. A new PC gives a new Machine ID, so a new key.</div>
+          <div style="margin-top:14px;font-size:12px;color:rgba(255,255,255,.8)">One key works on one computer only, until its end date. Renewing early adds the new period after the current end date.</div>
         </div>
       </div>
     </section>
@@ -293,12 +305,34 @@ tr:hover td{background:rgba(255,255,255,.03)}
   function b32enc(b) { var out = "", bits = 0, val = 0; for (var i = 0; i < b.length; i++) { val = (val << 8) | b[i]; bits += 8; while (bits >= 5) { bits -= 5; out += B32.charAt((val >>> bits) & 31); } val &= (1 << bits) - 1; } if (bits > 0) out += B32.charAt((val << (5 - bits)) & 31); return out; }
   function hexOf(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function keyPair() { if (_kpFor !== LSECRET) { var seed = nacl.hash(new TextEncoder().encode("PR-ED25519-v1|" + LSECRET)).subarray(0, 32); _kp = nacl.sign.keyPair.fromSeed(seed); _kpFor = LSECRET; } return _kp; }
-  function keyFor(mid) {
+  // exp = last valid day (days since 1 Jan 2026). No exp = old lifetime key (one-time clients).
+  function keyFor(mid, exp) {
     if (!LSECRET) return "";
     var kp = keyPair(); if (hexOf(kp.publicKey) !== LPUB) return "";
-    var sig = nacl.sign.detached(new TextEncoder().encode(mid), kp.secretKey), k = b32enc(sig);
-    return k.match(/.{1,8}/g).join("-");
+    var life = exp == null, msg = life ? mid : mid + "|" + exp;
+    var sig = nacl.sign.detached(new TextEncoder().encode(msg), kp.secretKey), b = sig;
+    if (!life) { b = new Uint8Array(66); b.set(sig); b[64] = (exp >> 8) & 255; b[65] = exp & 255; }
+    return b32enc(b).match(/.{1,8}/g).join("-");
   }
+  var EPOCH = Date.UTC(2026, 0, 1);
+  function dayNum(d) { return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5); }
+  function today() { return dayNum(new Date()); }
+  function dayISO(n) { return new Date(EPOCH + n * 864e5).toISOString().slice(0, 10); }
+  function dayFR(n) { var s = dayISO(n); return s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4); }
+  function isoDay(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ""); return m ? Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - EPOCH) / 864e5) : null; }
+  function isLife(c) { return c.exp == null; }
+  function left(c) { return isLife(c) ? Infinity : c.exp - today(); }
+  function status(c) {
+    if (isLife(c)) return '<span class="pill">Lifetime</span>';
+    var l = left(c);
+    if (l < 0) return '<span class="pill bad">Ended ' + esc(dayFR(c.exp)) + "</span>";
+    if (l <= 7) return '<span class="pill wait">' + (l === 0 ? "Ends today" : l + " day" + (l === 1 ? "" : "s") + " left") + "</span>";
+    return '<span class="pill ok">Until ' + esc(dayFR(c.exp)) + "</span>";
+  }
+  // every payment of a printer (old records have one)
+  function pays(c) { return c.pays && c.pays.length ? c.pays : [{ d: c.date, amt: +c.price || 0, paid: !!c.paid }]; }
+  function allPays() { var a = []; clients.forEach(function (c) { pays(c).forEach(function (p) { a.push(p); }); }); return a; }
+  function perMonth(c) { if (isLife(c) || left(c) < 0 || c.per === "trial") return 0; return c.per === "year" ? (+c.price || 0) / 12 : (+c.price || 0); }
   function cleanMid(s) { s = String(s || "").toUpperCase().replace(/\s/g, ""); var m = s.match(/PR-[0-9A-F]{8}/); return m ? m[0] : ""; }
 
   var clients = [], settings = { goal: 5000 }, db = null, LS = "pr_admin_v1";
@@ -334,10 +368,21 @@ tr:hover td{background:rgba(255,255,255,.03)}
   function monthKey(d) { return d.slice(0, 7); }
   function render() {
     var now = new Date().toISOString(), mk = monthKey(now), q = $("q").value.trim().toLowerCase(), f = $("fPay").value;
-    var paid = clients.filter(function (c) { return c.paid; });
-    var rev = paid.reduce(function (s, c) { return s + (+c.price || 0); }, 0);
-    var revM = paid.filter(function (c) { return monthKey(c.date) === mk; }).reduce(function (s, c) { return s + (+c.price || 0); }, 0);
-    var wait = clients.filter(function (c) { return !c.paid; }).reduce(function (s, c) { return s + (+c.price || 0); }, 0);
+    var P = allPays(), paid = P.filter(function (p) { return p.paid; });
+    var rev = paid.reduce(function (s, p) { return s + (+p.amt || 0); }, 0);
+    var revM = paid.filter(function (p) { return monthKey(p.d) === mk; }).reduce(function (s, p) { return s + (+p.amt || 0); }, 0);
+    var wait = P.filter(function (p) { return !p.paid; }).reduce(function (s, p) { return s + (+p.amt || 0); }, 0);
+    var active = clients.filter(function (c) { return !isLife(c) && left(c) >= 0 && c.per !== "trial"; });
+    $("sMrr").textContent = mad(clients.reduce(function (s, c) { return s + perMonth(c); }, 0));
+    $("sAct").textContent = active.length;
+    $("sTri").textContent = clients.filter(function (c) { return c.per === "trial" && left(c) >= 0; }).length;
+    // renewals: ended or ending within 7 days
+    var due = clients.filter(function (c) { return !isLife(c) && left(c) <= 7; }).sort(function (a, b) { return a.exp - b.exp; });
+    $("renN").textContent = due.length ? due.length + " to follow up" : "nothing to renew this week";
+    $("ren").innerHTML = due.length ? due.map(function (c) {
+      return '<div>' + status(c) + '<span style="flex:1"><b>' + esc(c.name || "Printer") + "</b> · " + esc(c.city || "") + '<br><span class="sub">' + esc(c.plan) + " · " + esc(perLabel(c.per)) + " · " + esc(mad(c.price)) + "</span></span>" +
+        '<a class="btn gr" style="text-decoration:none;min-height:34px;padding:6px 12px;font-size:12px" target="_blank" rel="noopener" href="' + esc(remindUrl(c)) + '">Remind</a> <button class="btn or" style="min-height:34px;padding:6px 12px;font-size:12px" data-ren="' + esc(c.id) + '">Renew</button></div>';
+    }).join("") : '<div class="empty">All subscriptions are fine.</div>';
     $("sRev").innerHTML = esc(Math.round(rev).toLocaleString("fr-MA")) + ' <small style="color:rgba(255,255,255,.8)">MAD</small>';
     $("sRevM").textContent = mad(revM); $("sWait").textContent = mad(wait);
     $("sCli").textContent = clients.length;
@@ -352,7 +397,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     // bars: last 6 months
     var months = [], d = new Date(); d.setDate(1);
     for (var i = 5; i >= 0; i--) { var x = new Date(d.getFullYear(), d.getMonth() - i, 1); months.push({ k: x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2), l: x.toLocaleDateString("en-GB", { month: "short" }) }); }
-    months.forEach(function (m) { m.v = paid.filter(function (c) { return monthKey(c.date) === m.k; }).reduce(function (s, c) { return s + (+c.price || 0); }, 0); });
+    months.forEach(function (m) { m.v = paid.filter(function (p) { return monthKey(p.d) === m.k; }).reduce(function (s, p) { return s + (+p.amt || 0); }, 0); });
     var mx = Math.max.apply(null, months.map(function (m) { return m.v; })) || 1;
     $("bars").innerHTML = months.map(function (m) { return '<div style="height:' + Math.max(3, m.v / mx * 100) + '%" title="' + esc(mad(m.v)) + '"><span>' + esc(m.l) + "</span></div>"; }).join("");
     // feed
@@ -369,18 +414,23 @@ tr:hover td{background:rgba(255,255,255,.03)}
     $("cCount").textContent = clients.length + " printer" + (clients.length === 1 ? "" : "s") + (q || f !== "all" ? " · " + list.length + " shown" : "");
     $("tEmpty").style.display = list.length ? "none" : "block";
     $("tb").innerHTML = list.map(function (c) {
-      return "<tr><td><b>" + esc(c.name || "—") + "</b>" + (c.note ? '<br><span class="sub">' + esc(c.note) + "</span>" : "") + "</td><td>" + esc(c.phone) + "</td><td>" + esc(c.city) + "</td><td>" + esc(c.plan) + "</td><td>" + esc(c.pcs) + "</td><td>" + esc(mad(c.price)) + "</td><td>" + esc(c.pay || "—") + '</td><td class="mono">' + esc(c.mid) + '</td><td class="mono">' + esc(c.key) + "</td><td>" + esc(c.date.slice(0, 10)) +
-        '</td><td><button class="tog' + (c.paid ? " on" : "") + '" data-pay="' + esc(c.id) + '" aria-label="Paid"></button></td><td style="white-space:nowrap"><button class="ib" data-copy="' + esc(c.id) + '" aria-label="Copy key" title="Copy key"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button> <a class="ib" href="' + esc(waUrl(c.phone, c.key)) + '" target="_blank" rel="noopener" aria-label="WhatsApp" title="Send key on WhatsApp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg></a> <button class="ib" data-del="' + esc(c.id) + '" aria-label="Delete" title="Delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></td></tr>';
+      return "<tr><td><b>" + esc(c.name || "—") + "</b>" + (c.note ? '<br><span class="sub">' + esc(c.note) + "</span>" : "") + "</td><td>" + esc(c.phone) + "</td><td>" + esc(c.city) + "</td><td>" + esc(c.plan) + "</td><td>" + esc(c.pcs) + "</td><td>" + esc(mad(c.price)) + (c.per && c.per !== "life" ? '<br><span class="sub">' + esc(perLabel(c.per)) + "</span>" : "") + "</td><td>" + esc(c.pay || "—") + "</td><td>" + status(c) + '</td><td class="mono">' + esc(c.mid) + '</td><td class="mono">' + esc(c.key) + "</td><td>" + esc(c.date.slice(0, 10)) +
+        '</td><td><button class="tog' + (c.paid ? " on" : "") + '" data-pay="' + esc(c.id) + '" aria-label="Paid"></button></td><td style="white-space:nowrap"><button class="ib" data-ren="' + esc(c.id) + '" aria-label="Renew" title="Renew / new key"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg></button> <button class="ib" data-copy="' + esc(c.id) + '" aria-label="Copy key" title="Copy key"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button> <a class="ib" href="' + esc(waUrl(c.phone, c.key, c)) + '" target="_blank" rel="noopener" aria-label="WhatsApp" title="Send key on WhatsApp"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg></a> <button class="ib" data-del="' + esc(c.id) + '" aria-label="Delete" title="Delete"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></button></td></tr>';
     }).join("");
   }
   $("tb").onclick = function (e) {
     var b = e.target.closest("button"); if (!b) return;
-    var id = b.getAttribute("data-pay") || b.getAttribute("data-copy") || b.getAttribute("data-del");
+    var id = b.getAttribute("data-pay") || b.getAttribute("data-copy") || b.getAttribute("data-del") || b.getAttribute("data-ren");
     var c = clients.find(function (x) { return x.id === id; }); if (!c) return;
-    if (b.hasAttribute("data-pay")) { c = Object.assign({}, c, { paid: !c.paid }); put(c); toast(c.paid ? "Marked as paid" : "Marked as waiting"); }
+    if (b.hasAttribute("data-ren")) { renew(c); return; }
+    if (b.hasAttribute("data-pay")) {
+      var ps = pays(c).map(function (p) { return Object.assign({}, p); }); ps[ps.length - 1].paid = !c.paid;
+      c = Object.assign({}, c, { paid: !c.paid, pays: ps }); put(c); toast(c.paid ? "Marked as paid" : "Marked as waiting");
+    }
     else if (b.hasAttribute("data-copy")) { copy(c.key); toast("Key copied: " + c.key); }
     else if (b.hasAttribute("data-del")) { if (b._sure) { del(id); toast("Deleted"); } else { b._sure = true; b.style.background = "#dc2626"; b.title = "Click again to delete"; toast("Click the red button again to delete"); setTimeout(function () { b._sure = false; b.style.background = ""; }, 3000); } }
   };
+  $("ren").onclick = function (e) { var b = e.target.closest("button[data-ren]"); if (!b) return; var c = clients.find(function (x) { return x.id === b.getAttribute("data-ren"); }); if (c) renew(c); };
   $("q").oninput = function () { render(); if ($("q").value && !$("v-clients").classList.contains("on")) go("clients"); };
   $("fPay").onchange = render;
   $("goalEdit").onclick = function () {
@@ -395,30 +445,76 @@ tr:hover td{background:rgba(255,255,255,.03)}
   // ---- key generator ----
   function updKey() {
     var m = cleanMid($("kMid").value);
-    $("kOut").textContent = m ? keyFor(m) : "—";
+    $("kOut").textContent = m ? curKey(m) : "—";
     var dup = m && clients.find(function (c) { return c.mid === m; });
     $("kWarn").textContent = $("kMid").value && !m ? "This does not look like a Machine ID (PR- followed by 8 characters)." : dup ? "Already in your list: " + (dup.name || "a printer") + " (" + dup.date.slice(0, 10) + "). Saving will update it." : "";
   }
-  $("kMid").oninput = function () { updKey(); updWa(); };
-  $("kPcs").oninput = function () { if ($("kPlan").value === "Big print shop") $("kPrice").value = price(2) + (Math.max(4, +$("kPcs").value || 4) - 3) * extra(); };
-  $("kPlan").onchange = function () { var p = { "Launch": [price(0), 1], "Designer": [price(1), 1], "Print shop": [price(2), 3], "Big print shop": [price(3), bigN()], "Extra PC": [extra(), 1] }[$("kPlan").value]; if (p) { $("kPrice").value = p[0]; $("kPcs").value = p[1]; } };
-  function waText(key) { var dl = settings.dlLink ? "1. Téléchargez la version complète :\n" + settings.dlLink + "\n2. Fermez Illustrator, dézippez et lancez install_windows.bat (ou install_mac.command).\n3. Ouvrez Fenêtre › Extensions › Print Ready, collez la clé et cliquez sur Activer.\n\n" : "Ouvrez le panneau Print Ready dans Illustrator, collez la clé et cliquez sur Activer.\n"; return "Bonjour 👋\nPaiement reçu, merci pour votre achat de Print Ready by HFT !\n\nVotre clé de licence :\n" + key + "\n\n" + dl + "La clé fonctionne sur cet ordinateur uniquement.\n\nElhassan · HFT"; }
-  function waUrl(phone, key) {
+  function perLabel(p) { return { month: "monthly", year: "yearly", trial: "free trial", life: "lifetime" }[p] || "lifetime"; }
+  function curExp() { return $("kPer").value === "life" ? null : isoDay($("kUntil").value); }
+  function curKey(m) { var e = curExp(); return $("kPer").value !== "life" && e == null ? "—" : keyFor(m, e); }
+  function monthly() {
+    var pl = $("kPlan").value, n = +$("kPcs").value || 1;
+    return pl === "Designer" ? price(0) : pl === "Print shop" ? price(1) : pl === "Big print shop" ? price(1) + (Math.max(4, n) - 3) * extra() : extra() * Math.max(1, n);
+  }
+  // end date: renewing on time adds the period after the current end, otherwise from today
+  function autoUntil() {
+    var per = $("kPer").value, m = cleanMid($("kMid").value), old = m && clients.find(function (c) { return c.mid === m; });
+    if (per === "life") { $("kUntil").value = ""; $("kUntil").disabled = true; return; }
+    $("kUntil").disabled = false;
+    var base = old && !isLife(old) && old.per !== "trial" && old.exp >= today() && per !== "trial" ? old.exp : today();
+    $("kUntil").value = dayISO(base + (per === "year" ? 365 : per === "trial" ? 14 : 30));
+  }
+  function autoPrice() { var per = $("kPer").value; if (per === "trial") $("kPrice").value = 0; else if (per !== "life") $("kPrice").value = monthly() * (per === "year" ? 10 : 1); }
+  function formChanged() { autoUntil(); autoPrice(); updKey(); updWa(); }
+  $("kMid").oninput = formChanged;
+  $("kPer").onchange = function () { if ($("kPer").value === "trial") $("kPaid").value = "1"; formChanged(); };
+  $("kUntil").oninput = function () { updKey(); updWa(); };
+  $("kPcs").oninput = function () { autoPrice(); };
+  $("kPlan").onchange = function () { $("kPcs").value = { "Designer": 1, "Print shop": 3, "Big print shop": bigN(), "Extra PC": 1 }[$("kPlan").value] || 1; autoPrice(); };
+  // load a printer into the form to renew it
+  function renew(c) {
+    go("keys");
+    $("kMid").value = c.mid; $("kName").value = c.name || ""; $("kPhone").value = c.phone || ""; $("kCity").value = c.city || "";
+    $("kPlan").value = ["Designer", "Print shop", "Big print shop", "Extra PC"].indexOf(c.plan) >= 0 ? c.plan : "Designer";
+    $("kPcs").value = c.pcs || 1; $("kPer").value = c.per === "year" ? "year" : "month"; $("kPay").value = c.pay || "CIH Bank"; $("kNote").value = c.note || ""; $("kPaid").value = "1";
+    formChanged(); toast("Check the period and the date, then Save");
+  }
+  function remindText(c) {
+    var mo = c.per === "month" && c.price > 0 ? +c.price : c.per === "year" && c.price > 0 ? Math.round(c.price / 10) : price(0);
+    var end = isLife(c) ? "" : dayFR(c.exp), ended = !isLife(c) && left(c) < 0, trial = c.per === "trial";
+    return "Bonjour 👋\n" + (trial ? "Votre essai gratuit de Print Ready " + (ended ? "s'est terminé le " : "se termine le ") + end + "." : "Votre abonnement Print Ready " + (ended ? "a pris fin le " : "se termine le ") + end + ".") +
+      "\n\nPour continuer :\n• " + mad(mo) + " / mois\n• " + mad(mo * 10) + " / an : 2 mois offerts\n\nVirement CIH Bank ou Attijariwafa bank, puis envoyez-moi le reçu ici : je vous envoie la nouvelle clé tout de suite.\n\nElhassan · HFT";
+  }
+  function remindUrl(c) { var p = String(c.phone || "").replace(/[^0-9]/g, ""); if (p.indexOf("0") === 0) p = "212" + p.slice(1); return "https://wa.me/" + p + "?text=" + encodeURIComponent(remindText(c)); }
+  function waText(key, c) {
+    if (!c) { var o = clients.find(function (x) { return x.mid === cleanMid($("kMid").value); }); c = { per: $("kPer").value, exp: curExp(), renew: !!o && (o.key !== key || pays(o).length > 1) }; }
+    var until = c.exp == null ? "" : "Valable jusqu'au " + dayFR(c.exp) + ".\n", life = c.exp == null;
+    var head = c.per === "trial" ? "Bonjour 👋\nVoici votre clé d'essai gratuit Print Ready by HFT (14 jours) :\n" : c.renew && !life ? "Bonjour 👋\nPaiement reçu, merci ! Votre abonnement Print Ready est renouvelé.\n\nVotre nouvelle clé :\n" : "Bonjour 👋\nPaiement reçu, merci pour votre abonnement Print Ready by HFT !\n\nVotre clé :\n";
+    var how = c.renew && !life ? "Dans Illustrator, ouvrez Print Ready, collez la nouvelle clé et cliquez sur Activer.\n" : null;
+    return waTextOld(key, head, until, how);
+  }
+  function waTextOld(key, head, until, how) { var dl = settings.dlLink ? "1. Téléchargez la version complète :\n" + settings.dlLink + "\n2. Fermez Illustrator, dézippez et lancez install_windows.bat (ou install_mac.command).\n3. Ouvrez Fenêtre › Extensions › Print Ready, collez la clé et cliquez sur Activer.\n\n" : "Ouvrez le panneau Print Ready dans Illustrator, collez la clé et cliquez sur Activer.\n"; return head + key + "\n" + until + "\n" + (how || dl) + "La clé fonctionne sur cet ordinateur uniquement.\n\nElhassan · HFT"; }
+  function waUrl(phone, key, c) {
     var p = String(phone || "").replace(/[^0-9]/g, ""); if (p.indexOf("0") === 0) p = "212" + p.slice(1);
-    return "https://wa.me/" + p + "?text=" + encodeURIComponent(waText(key));
+    return "https://wa.me/" + p + "?text=" + encodeURIComponent(waText(key, c));
   }
   $("kSave").onclick = function () {
     var m = cleanMid($("kMid").value); if (!m) { toast("Paste a Machine ID first"); $("kMid").focus(); return; }
-    var old = clients.find(function (c) { return c.mid === m; });
+    var per = $("kPer").value, exp = curExp(); if (per !== "life" && exp == null) { toast("Pick the end date"); $("kUntil").focus(); return; }
+    var old = clients.find(function (c) { return c.mid === m; }), key = keyFor(m, exp), now = new Date().toISOString();
+    var pay = { d: now, amt: +$("kPrice").value || 0, paid: $("kPaid").value === "1", per: per, exp: exp };
+    var hist = old ? pays(old).map(function (p) { return Object.assign({}, p); }) : [];
+    if (old && old.key === key && hist.length) hist[hist.length - 1] = Object.assign(hist[hist.length - 1], { amt: pay.amt, paid: pay.paid }); // same key: just an edit
+    else hist.push(pay);
     var c = {
       id: old ? old.id : "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      mid: m, key: keyFor(m), name: $("kName").value.trim(), phone: $("kPhone").value.trim(), city: $("kCity").value.trim(),
-      plan: $("kPlan").value, price: +$("kPrice").value || 0, pcs: +$("kPcs").value || 1, paid: $("kPaid").value === "1",
-      pay: $("kPay").value, note: $("kNote").value.trim(), date: old ? old.date : new Date().toISOString()
+      mid: m, key: key, name: $("kName").value.trim(), phone: $("kPhone").value.trim(), city: $("kCity").value.trim(),
+      plan: $("kPlan").value, price: pay.amt, pcs: +$("kPcs").value || 1, paid: pay.paid, per: per, exp: exp, pays: hist,
+      pay: $("kPay").value, note: $("kNote").value.trim(), date: old ? old.date : now
     };
-    put(c); copy(c.key); toast("Saved · key copied " + c.key);
+    put(c); copy(c.key); toast((old ? "Renewed" : "Saved") + (exp == null ? "" : " until " + dayFR(exp)) + " · key copied");
   };
-  function updWa() { var m = cleanMid($("kMid").value); $("kWa").href = m ? waUrl($("kPhone").value, keyFor(m)) : "#"; }
+  function updWa() { var m = cleanMid($("kMid").value); $("kWa").href = m ? waUrl($("kPhone").value, curKey(m)) : "#"; }
   $("kWa").onclick = function (e) {
     var m = cleanMid($("kMid").value);
     if (!m) { e.preventDefault(); toast("Paste a Machine ID first"); return; }
@@ -427,8 +523,8 @@ tr:hover td{background:rgba(255,255,255,.03)}
   };
   $("kPhone").oninput = updWa;
   $("csv").onclick = function () {
-    var h = ["Printer", "Phone", "City", "Plan", "PCs", "Price MAD", "Paid", "Paid by", "Machine ID", "Key", "Date", "Note"];
-    var rows = clients.map(function (c) { return [c.name, c.phone, c.city, c.plan, c.pcs, c.price, c.paid ? "yes" : "no", c.pay || "", c.mid, c.key, c.date.slice(0, 10), c.note]; });
+    var h = ["Printer", "Phone", "City", "Plan", "Period", "PCs", "Price MAD", "Paid", "Paid by", "Ends", "Machine ID", "Key", "Joined", "Note"];
+    var rows = clients.map(function (c) { return [c.name, c.phone, c.city, c.plan, perLabel(c.per), c.pcs, c.price, c.paid ? "yes" : "no", c.pay || "", isLife(c) ? "lifetime" : dayISO(c.exp), c.mid, c.key, c.date.slice(0, 10), c.note]; });
     var tsv = [h].concat(rows).map(function (r) { return r.map(function (v) { return String(v == null ? "" : v).replace(/[\t\n]/g, " "); }).join("\t"); }).join("\n");
     toast(copy(tsv) ? "List copied: paste it in Excel" : "Copy refused by the browser");
   };
@@ -461,29 +557,29 @@ tr:hover td{background:rgba(255,255,255,.03)}
     e.preventDefault();
     var v = $("lockIn").value;
     sha(v).then(function (h) {
-      if (h === MASTER_HASH) { LSECRET = v; try { localStorage.setItem(MK, v); } catch (x) {} $("lock").hidden = true; updKey(); toast("Unlocked"); }
+      if (h === MASTER_HASH) { LSECRET = v; try { localStorage.setItem(MK, v); } catch (x) {} $("lock").hidden = true; formChanged(); toast("Unlocked"); }
       else { $("lockMsg").textContent = "Wrong code"; $("lockIn").select(); }
     });
   };
   lockCheck();
 
   // ---------- price images ----------
+  // subscription plans (MAD per month). Yearly = 10 × monthly (2 months free).
   var PLANS = [
-    { id: "launch", pcs: 1, def: 390, n: { fr: "Offre de lancement", ar: "عرض الإطلاق", en: "Launch offer" }, s: { fr: "1 PC · places limitées", ar: "جهاز واحد · عدد محدود", en: "1 PC · limited places" } },
-    { id: "designer", pcs: 1, def: 590, n: { fr: "Designer", ar: "مصمم", en: "Designer" }, s: { fr: "1 PC · licence à vie", ar: "جهاز واحد · ترخيص مدى الحياة", en: "1 PC · lifetime licence" } },
-    { id: "shop", pcs: 3, def: 1290, n: { fr: "Imprimerie", ar: "مطبعة", en: "Print shop" }, s: { fr: "3 PC · licence à vie", ar: "3 أجهزة · ترخيص مدى الحياة", en: "3 PCs · lifetime licence" } },
-    { id: "bigshop", big: true, n: { fr: "Grande imprimerie", ar: "مطبعة كبيرة", en: "Big print shop" }, s: { fr: "{n} PC · licence à vie", ar: "{n} أجهزة · ترخيص مدى الحياة", en: "{n} PCs · lifetime licence" } }
+    { id: "designer", pcs: 1, def: 99, n: { fr: "Designer", ar: "مصمم", en: "Designer" }, s: { fr: "1 PC · sans engagement", ar: "جهاز واحد · بدون التزام", en: "1 PC · no commitment" } },
+    { id: "shop", pcs: 3, def: 249, n: { fr: "Imprimerie", ar: "مطبعة", en: "Print shop" }, s: { fr: "3 PC · sans engagement", ar: "3 أجهزة · بدون التزام", en: "3 PCs · no commitment" } },
+    { id: "bigshop", big: true, n: { fr: "Grande imprimerie", ar: "مطبعة كبيرة", en: "Big print shop" }, s: { fr: "{n} PC · sans engagement", ar: "{n} أجهزة · بدون التزام", en: "{n} PCs · no commitment" } }
   ];
-  function extra() { var p = settings.prices && settings.prices[3]; return p > 0 ? p : 300; }
+  function extra() { var p = settings.sub && settings.sub[2]; return p > 0 ? p : 69; }
   function bigN() { return Math.max(4, Math.round(+$("pBigN").value) || 4); }
   var FEAT = {
     fr: ["Vérifie et corrige avant impression, avec votre accord", "Fond perdu, format exact, CMJN, images", "Imposition cartes de visite SRA3 / A3", "Recouvrement bâche, billboard, mur", "Stickers, DTF et laser", "PDF prêt à imprimer, fichier plus léger", "Français · العربية · English"],
     ar: ["يفحص ويصحح قبل الطباعة بموافقتك", "هامش القص، المقاس الصحيح، CMYK، الصور", "ترتيب بطاقات الأعمال SRA3 / A3", "تقسيم البانرات واللوحات الكبيرة والجدران", "ملصقات، DTF وليزر", "PDF جاهز للطباعة وملف أخف", "Français · العربية · English"],
     en: ["Checks and fixes before print, with your approval", "Bleed, exact size, CMYK, images", "Business card imposition SRA3 / A3", "Tiling for banners, billboards, walls", "Stickers, DTF and laser", "Print-ready PDF, lighter file", "Français · العربية · English"]
   };
-  var PT = { fr: ["Extension Adobe Illustrator", "MAD", "Paiement unique", "Commander sur WhatsApp", "Virement : CIH Bank · Attijariwafa bank"], ar: ["إضافة لبرنامج Adobe Illustrator", "درهم", "دفعة واحدة", "اطلب عبر واتساب", "تحويل بنكي: CIH Bank · Attijariwafa bank"], en: ["Adobe Illustrator extension", "MAD", "One-time payment", "Order on WhatsApp", "Bank transfer: CIH Bank · Attijariwafa bank"] };
+  var PT = { fr: ["Extension Adobe Illustrator", "MAD / mois", "ou {y} / an · 2 mois offerts · 14 jours gratuits", "Commander sur WhatsApp", "Virement : CIH Bank · Attijariwafa bank"], ar: ["إضافة لبرنامج Adobe Illustrator", "درهم / شهر", "أو {y} / سنة · شهران مجاناً · 14 يوماً مجاناً", "اطلب عبر واتساب", "تحويل بنكي: CIH Bank · Attijariwafa bank"], en: ["Adobe Illustrator extension", "MAD / month", "or {y} / year · 2 months free · 14 days free", "Order on WhatsApp", "Bank transfer: CIH Bank · Attijariwafa bank"] };
   var logoImg = new Image(); logoImg.src = document.querySelector('link[rel="icon"]').href;
-  function price(i) { if (PLANS[i].big) return price(2) + (bigN() - 3) * extra(); var p = settings.prices && settings.prices[i]; return p > 0 ? p : PLANS[i].def; }
+  function price(i) { if (PLANS[i].big) return price(1) + (bigN() - 3) * extra(); var p = settings.sub && settings.sub[i]; return p > 0 ? p : PLANS[i].def; }
   function sub(P, L) { return P.s[L].replace("{n}", bigN()); }
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   function drawPrice(i, L) {
@@ -507,13 +603,13 @@ tr:hover td{background:rgba(255,255,255,.03)}
     c.fillStyle = "rgba(255,255,255,.72)"; c.font = "500 28px " + F; c.fillText(sub(P, L), X, 386);
     // price
     c.direction = "ltr"; c.textAlign = rtl ? "right" : "left";
-    c.fillStyle = "#fff"; c.font = "800 150px Inter, Arial, sans-serif";
+    c.fillStyle = "#fff"; c.font = "800 " + (price(i) >= 1000 ? 130 : 150) + "px Inter, Arial, sans-serif";
     var num = price(i).toLocaleString("fr-MA").replace(/ /g, " ");
     c.fillText(num, X, 540); var nw = c.measureText(num).width;
     c.font = "700 44px " + F; c.fillStyle = "rgba(255,255,255,.8)";
     if (rtl) { c.textAlign = "right"; c.fillText(PT[L][1], X - nw - 20, 540); } else c.fillText(PT[L][1], X + nw + 18, 540);
     c.direction = rtl ? "rtl" : "ltr"; c.textAlign = rtl ? "right" : "left";
-    c.font = "500 28px " + F; c.fillStyle = "#86efac"; c.fillText(PT[L][2], X, 590);
+    c.font = "500 27px " + F; c.fillStyle = "#86efac"; c.fillText(PT[L][2].replace("{y}", L === "ar" ? "\u2066" + Math.round(price(i) * 10).toLocaleString("fr-MA").replace(/\s/g, ".") + "\u2069 درهم" : mad(price(i) * 10)), X, 590);
     // line
     c.fillStyle = "rgba(255,255,255,.14)"; c.fillRect(130, 630, W - 260, 2);
     // features
@@ -542,10 +638,10 @@ tr:hover td{background:rgba(255,255,255,.03)}
   function renderPrices() {
     var L = $("pLang").value;
     $("pGrid").innerHTML = PLANS.map(function (P, i) {
-      return '<div class="card c3 pcard"><img alt="" id="pImg' + i + '"><h3>' + esc(P.n.en) + " · " + esc(mad(price(i))) + '</h3><div class="sub">' + esc(sub(P, "en")) + '</div><button class="btn or" data-dl="' + i + '" style="width:100%;margin-top:12px">Download image</button></div>';
+      return '<div class="card c3 pcard"><img alt="" id="pImg' + i + '"><h3>' + esc(P.n.en) + " · " + esc(mad(price(i))) + ' / month</h3><div class="sub">' + esc(sub(P, "en")) + '</div><button class="btn or" data-dl="' + i + '" style="width:100%;margin-top:12px">Download image</button></div>';
     }).join("");
     PLANS.forEach(function (P, i) { $("pImg" + i).src = drawPrice(i, L).toDataURL("image/png"); });
-    $("pBigTxt").textContent = bigN() + " PCs = " + mad(price(2)) + " + " + (bigN() - 3) + " × " + mad(extra()) + " = " + mad(price(3));
+    $("pBigTxt").textContent = bigN() + " PCs = " + mad(price(1)) + " + " + (bigN() - 3) + " × " + mad(extra()) + " = " + mad(price(2)) + " / month";
   }
   $("pGrid").onclick = function (e) {
     var b = e.target.closest("button[data-dl]"); if (!b) return;
@@ -555,14 +651,14 @@ tr:hover td{background:rgba(255,255,255,.03)}
   };
   $("pLang").onchange = renderPrices;
   $("pBigN").oninput = renderPrices;
-  [0, 1, 2, 3].forEach(function (i) {
-    $("pr" + i).oninput = function () { settings.prices = settings.prices || []; settings.prices[i] = +$("pr" + i).value || 0; putSettings(); renderPrices(); };
+  [1, 2, 3].forEach(function (i) {
+    $("pr" + i).oninput = function () { settings.sub = settings.sub || []; settings.sub[i - 1] = +$("pr" + i).value || 0; putSettings(); renderPrices(); };
   });
   function fmtRib(s) { s = String(s).replace(/\D/g, ""); return s.length === 24 ? s.slice(0, 3) + " " + s.slice(3, 6) + " " + s.slice(6, 22) + " " + s.slice(22) : s; }
   ["ribCih", "ribAtt"].forEach(function (k) { $(k).oninput = function () { settings[k] = $(k).value.replace(/\D/g, ""); putSettings(); renderPrices(); }; });
-  function initPrices() { $("ribCih").value = settings.ribCih || ""; $("ribAtt").value = settings.ribAtt || ""; $("dlLink").value = settings.dlLink || ""; $("dlLink").oninput = function () { settings.dlLink = $("dlLink").value.trim(); putSettings(); updWa(); }; [0, 1, 2].forEach(function (i) { $("pr" + i).value = price(i); }); $("pr3").value = extra(); renderPrices(); }
+  function initPrices() { $("ribCih").value = settings.ribCih || ""; $("ribAtt").value = settings.ribAtt || ""; $("dlLink").value = settings.dlLink || ""; $("dlLink").oninput = function () { settings.dlLink = $("dlLink").value.trim(); putSettings(); updWa(); }; [0, 1].forEach(function (i) { $("pr" + (i + 1)).value = price(i); }); $("pr3").value = extra(); renderPrices(); }
   logoImg.onload = function () { if ($("pGrid").children.length) renderPrices(); };
-  loadLocal(); render(); initPrices();
+  loadLocal(); render(); initPrices(); formChanged();
   // private database (owner only)
   if (window.claude && claude.use) {
     claude.use("db").then(function (d) {
