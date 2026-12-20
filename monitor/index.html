@@ -282,7 +282,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
     $("hLbl").textContent = LABEL[range];
     setNum($("vTot"), d.total);
     var ch = $("vDelta");
-    if (d.total !== null && d.prev !== null) {
+    if (d.total != null && d.prev != null) {
       var df = d.total - d.prev; ch.className = "chip " + (df > 0 ? "" : df < 0 ? "down" : "flat");
       ch.textContent = (df > 0 ? "▲ +" : df < 0 ? "▼ " : "= ") + df + (range === "today" ? " vs yesterday" : " vs previous period");
     } else { ch.className = "chip flat"; ch.textContent = "no data yet"; }
