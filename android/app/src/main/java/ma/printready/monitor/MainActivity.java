@@ -22,7 +22,8 @@ public class MainActivity extends Activity {
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        web.clearCache(true);
         web.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
@@ -34,10 +35,17 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(web);
-        if (state != null) web.restoreState(state); else web.loadUrl(HOME);
+        web.loadUrl(HOME);
     }
 
-    @Override protected void onSaveInstanceState(Bundle out) { super.onSaveInstanceState(out); web.saveState(out); }
+    private long shown = System.currentTimeMillis();
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // always show the newest version when coming back to the app
+        if (System.currentTimeMillis() - shown > 60_000) { web.clearCache(true); web.reload(); }
+        shown = System.currentTimeMillis();
+    }
 
     @Override
     public void onBackPressed() { if (web.canGoBack()) web.goBack(); else super.onBackPressed(); }
