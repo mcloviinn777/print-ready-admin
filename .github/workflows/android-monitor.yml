@@ -3,6 +3,8 @@ on:
   push:
     paths: ['android/**', '.github/workflows/android-monitor.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -18,3 +20,11 @@ jobs:
       - run: cp android/app/build/outputs/apk/debug/app-debug.apk PrintReady-Monitor.apk
       - uses: actions/upload-artifact@v4
         with: { name: PrintReady-Monitor-apk, path: PrintReady-Monitor.apk }
+      - name: Publish APK on the site
+        run: |
+          cp PrintReady-Monitor.apk monitor/PrintReady-Monitor.apk
+          git config user.name "HFT"
+          git config user.email "hassanft777@gmail.com"
+          git add monitor/PrintReady-Monitor.apk
+          git commit -m "PR Monitor APK build" || exit 0
+          git push
