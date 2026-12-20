@@ -304,6 +304,8 @@ tr:hover td{background:rgba(255,255,255,.03)}
           <div style="margin-top:14px;font-size:13px">Stars: <b id="mStar">–</b> · Watchers: <b id="mWatch">–</b> · Forks: <b id="mFork">–</b></div>
           <div style="margin-top:6px;font-size:13px">Last site update: <b id="mPush">–</b></div>
           <button class="btn or" id="mRefresh" style="margin-top:14px">Check now</button>
+          <button class="btn" id="mShowCode" style="margin-top:10px">🔑 Show master code (for the phone app)</button>
+          <div id="mCodeBox" hidden style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.35);font:700 18px ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:all"></div>
         </div>
         <div class="card c7">
           <h3>Pages</h3><div class="sub">status and response time</div>
@@ -780,6 +782,15 @@ tr:hover td{background:rgba(255,255,255,.03)}
   Array.prototype.forEach.call(document.querySelectorAll('[data-go="monitor"]'), function (b) {
     b.addEventListener("click", function () { monCheck(); clearInterval(monTimer); monTimer = setInterval(function () { if ($("v-monitor").classList.contains("on") && !document.hidden) monCheck(); }, 5 * 6e4); });
   });
+
+  // master code for the PR Monitor phone app (Keys tab) — shown only here, on this laptop
+  $("mShowCode").onclick = function () {
+    var b = $("mCodeBox");
+    if (!b.hidden) { b.hidden = true; b.textContent = ""; this.textContent = "🔑 Show master code (for the phone app)"; return; }
+    if (!LSECRET) { toast("Unlock the admin first"); return; }
+    b.textContent = LSECRET; b.hidden = false; this.textContent = "Hide master code";
+    try { navigator.clipboard.writeText(LSECRET); toast("Shown and copied"); } catch (e) {}
+  };
 })();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
