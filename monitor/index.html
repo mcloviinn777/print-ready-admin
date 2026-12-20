@@ -213,21 +213,22 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var SITE = "https://mcloviinn777.github.io/printready/", BASE = "/printready/", REPO = "mcloviinn777/printready";
-  var PAGES = [["🇫🇷", "Accueil", BASE], ["🇬🇧", "English", BASE + "en/"], ["🇲🇦", "العربية", BASE + "ar/"], ["💳", "Checkout", BASE + "checkout/"], ["📘", "Guides", BASE + "guides/"]];
+  var PAGES = [["🇫🇷", "Accueil", "/printready"], ["🇬🇧", "English", "/printready/en"], ["🇲🇦", "العربية", "/printready/ar"], ["💳", "Checkout", "/printready/checkout"], ["📘", "Guides", "/printready/guides/index.html"]];
   var CLICKS = [["⬇", "Télécharger", "click-download"], ["💬", "WhatsApp", "click-whatsapp"], ["⏱", "Test 48 h", "click-test"], ["🎨", "Plan Designer", "click-plan-designer"], ["🖨", "Plan Imprimerie", "click-plan-shop"], ["🏭", "Grande imprimerie", "click-plan-big"], ["📸", "Instagram", "click-instagram"]];
   var LABEL = { today: "Visitors today", yesterday: "Visitors yesterday", "7": "Visitors · last 7 days", "30": "Visitors · last 30 days" };
   var code = "", range = "today", busy = false, connected = null;
   try {
-    if (localStorage.getItem("prm_v") !== "3") { localStorage.setItem("prm_code", "printreadyma"); localStorage.setItem("prm_v", "3"); localStorage.removeItem("prm_cache"); }
+    if (localStorage.getItem("prm_v") !== "4") { localStorage.setItem("prm_code", "printreadyma"); localStorage.setItem("prm_v", "4"); localStorage.removeItem("prm_cache"); }
     code = localStorage.getItem("prm_code") || "printreadyma";
   } catch (e) { code = "printreadyma"; }
   var q = new URLSearchParams(location.search).get("code");
   if (q) { code = q; try { localStorage.setItem("prm_code", q); } catch (e) {} }
 
   function toast(t) { var el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.remove("on"); }, 1800); }
-  function day(n) { var d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); }
+  function day(n) { var d = new Date(); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); }
   var SP = { today: [0, 0], yesterday: [1, 1], "7": [6, 0], "30": [29, 0] }, PV = { today: [1, 1], yesterday: [2, 2], "7": [13, 7], "30": [59, 30] };
-  function sp(r, prev) { var a = (prev ? PV : SP)[r]; return [day(a[0]), day(a[1])]; }
+  function sp(r, prev) { var a = (prev ? PV : SP)[r]; return [day(a[0]), day(a[1] - 1)]; }
+  function next(d) { var x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + 1); return x.toISOString().slice(0, 10); }
   function num(s) { return parseInt(String(s || "0").replace(/[^0-9]/g, ""), 10) || 0; }
   function fmt(n) { return n === null || n === undefined ? "—" : Number(n).toLocaleString("fr-FR"); }
 
@@ -236,7 +237,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
   function saveCache() { try { localStorage.setItem("prm_cache", JSON.stringify(cache)); } catch (e) {} }
   function count(path, s) {
     var u = "https://" + code + ".goatcounter.com/counter/" + encodeURIComponent(path) + ".json?start=" + s[0] + "&end=" + s[1];
-    return fetch(u).then(function (r) {
+    return fetch(u + "&f=" + Math.floor(Date.now() / 12e4)).then(function (r) {
       if (r.status === 404) return 0;
       if (!r.ok) throw new Error(r.status);
       return r.json().then(function (j) { return num(j.count); });
@@ -296,7 +297,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
 
   function snapshot() {
     var s = sp(range), p = sp(range, true), week = [];
-    for (var i = 6; i >= 0; i--) week.push(cached("TOTAL", [day(i), day(i)]));
+    for (var i = 6; i >= 0; i--) week.push(cached("TOTAL", [day(i), day(i - 1)]));
     return { total: cached("TOTAL", s), prev: cached("TOTAL", p), week: week,
       pages: PAGES.map(function (x) { return cached(x[2], s); }), clicks: CLICKS.map(function (x) { return cached(x[2], s); }) };
   }
@@ -331,7 +332,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
         connected = true; showWarn(null);
         return Promise.all([
           count("TOTAL", p).catch(function () { return null; }),
-          Promise.all(days.map(function (d) { return count("TOTAL", [d, d]).catch(function () { return 0; }); })),
+          Promise.all(days.map(function (d) { return count("TOTAL", [d, next(d)]).catch(function () { return 0; }); })),
           Promise.all(PAGES.map(function (x) { return count(x[2], s).catch(function () { return null; }); })),
           Promise.all(CLICKS.map(function (x) { return count(x[2], s).catch(function () { return null; }); }))
         ]).then(function (r) { saveCache(); render({ total: total, prev: r[0], week: r[1], pages: r[2], clicks: r[3] }); });
