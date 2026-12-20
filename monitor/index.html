@@ -177,7 +177,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
       <p class="err" id="kMidMsg"></p>
       <div class="lbl" style="margin-top:14px">Key type</div>
       <div class="chips" id="kType">
-        <button data-t="trial" class="on">⏱ Test 48 h</button><button data-t="month">1 month</button><button data-t="year">12 months</button><button data-t="date">Until date…</button>
+        <button data-t="month" class="on">1 month</button><button data-t="year">12 months</button><button data-t="date">Until date…</button>
       </div>
       <input class="fi" id="kDate" type="date" hidden>
       <div class="lbl" style="margin-top:14px">Client WhatsApp <span style="font-weight:400">(optional)</span></div>
@@ -372,7 +372,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
 
   // ================= KEYS (same signing as Print Ready Admin) =================
   var MASTER_HASH = "dfce6ec9b654e24f076481e99f35867cf28f1ad07be05516a2c7633db999f59a", LPUB = "9b0aecae8908b09568a1bd750f708530c95856578dbda3a407cc181843549792";
-  var B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", EPOCH = Date.UTC(2026, 0, 1), SECRET = "", KP = null, ktype = "trial", last = null;
+  var B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", EPOCH = Date.UTC(2026, 0, 1), SECRET = "", KP = null, ktype = "month", last = null;
   try { SECRET = localStorage.getItem("prm_master") || ""; } catch (e) {}
   function sha(t) { return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }); }
   function hexOf(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
