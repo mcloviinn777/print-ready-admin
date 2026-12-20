@@ -166,7 +166,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
   <div class="card" id="kLock">
     <div class="lbl">Keys are locked</div>
     <p style="margin:8px 0 12px;font-size:14px;color:var(--mut)">Type your <b>master code</b> (the one you use in Print Ready Admin). It stays on this phone only.</p>
-    <input class="fi" id="kMaster" type="password" placeholder="Master code (use . for the dots)" autocomplete="off">
+    <input class="fi" id="kMaster" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Master code (use . for the dots)" autocomplete="off">
     <button class="btn wide" id="kUnlock">Unlock</button>
     <p class="err" id="kLockMsg"></p>
   </div>
@@ -410,7 +410,10 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
   $("kUnlock").onclick = function () {
     var raw = $("kMaster").value.trim(); if (!raw) return;
     // phones: accept . , - * • or spaces in place of the · separators
-    var alt = raw.replace(/\s*[.,\-*•·]\s*|\s+/g, "\u00b7"), tries = raw === alt ? [raw] : [raw, alt];
+    var alt = raw.replace(/\s*[.,\-*•·]\s*|\s+/g, "\u00b7"), tries = [raw, alt];
+    // phone keyboards add capitals after a dot: also try each part with its first letter flipped
+    var parts = alt.split("\u00b7");
+    if (parts.length <= 8) for (var m = 1; m < (1 << parts.length); m++) tries.push(parts.map(function (x, j) { if (!(m >> j & 1) || !x) return x; var c = x.charAt(0); return (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase()) + x.slice(1); }).join("\u00b7"));
     Promise.all(tries.map(sha)).then(function (hs) {
       var i = hs.indexOf(MASTER_HASH);
       if (i < 0) { $("kLockMsg").textContent = "Wrong code"; return; }
