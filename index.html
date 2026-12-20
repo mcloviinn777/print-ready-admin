@@ -67,6 +67,10 @@ button,input,select{font:inherit;color:inherit}
 .gauge .val{position:absolute;left:0;right:0;top:78px;text-align:center}
 .gauge .val b{font-size:40px;font-weight:800}
 .gauge .val span{display:block;font-size:11px;letter-spacing:2px;color:var(--mut)}
+.mon-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+.mon-row:last-child{border-bottom:0}.mon-row a{color:var(--tx);text-decoration:none;flex:1}.mon-row a:hover{color:var(--or2)}
+.mon-ms{color:var(--mut);font-variant-numeric:tabular-nums;min-width:58px;text-align:right}
+.mon-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.mon-links a{text-decoration:none}
 .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:12px;background:var(--glass2)}
 .pill.ok{background:rgba(34,197,94,.18);color:#86efac}
 .pill.wait{background:rgba(255,106,26,.18);color:#fdba74}
@@ -136,6 +140,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     <button data-go="clients" aria-label="Printers"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/></svg></button>
     <button data-go="keys" aria-label="New key"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3L21 2M16 7l3 3M18 5l2 2"/></svg></button>
     <button data-go="prices" aria-label="Prices"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/></svg></button>
+    <button data-go="monitor" aria-label="Monitor"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></button>
   </nav>
 
   <main class="main">
@@ -278,6 +283,46 @@ tr:hover td{background:rgba(255,255,255,.03)}
         </div>
       </div>
     </section>
+    <!-- MONITOR -->
+    <section class="view" id="v-monitor">
+      <h2 class="vt">Monitor<small>Website, downloads and GitHub · checked live</small></h2>
+      <div class="grid">
+        <div class="card c4 orange">
+          <h3>Downloads</h3><div class="sub" style="color:rgba(255,255,255,.85)">GitHub release · all time</div>
+          <div class="big" id="mDl">–</div>
+          <div style="margin-top:14px;font-size:13px">New since last look: <b id="mDlNew">–</b></div>
+          <div style="margin-top:6px;font-size:13px">Latest release: <b id="mRel">–</b></div>
+        </div>
+        <div class="card c4 green">
+          <h3>Website</h3><div class="sub" id="mWebSub">checking…</div>
+          <div class="big" id="mWeb">–</div>
+          <div style="margin-top:14px;font-size:13px">Pages up: <b id="mUp">–</b></div>
+          <div style="margin-top:6px;font-size:13px">Last check: <b id="mWhen">–</b></div>
+        </div>
+        <div class="card c4">
+          <h3>GitHub</h3><div class="sub">mcloviinn777/printready</div>
+          <div style="margin-top:14px;font-size:13px">Stars: <b id="mStar">–</b> · Watchers: <b id="mWatch">–</b> · Forks: <b id="mFork">–</b></div>
+          <div style="margin-top:6px;font-size:13px">Last site update: <b id="mPush">–</b></div>
+          <button class="btn or" id="mRefresh" style="margin-top:14px">Check now</button>
+        </div>
+        <div class="card c7">
+          <h3>Pages</h3><div class="sub">status and response time</div>
+          <div id="mPages"></div>
+        </div>
+        <div class="card c5">
+          <h3>Downloads per file</h3><div class="sub">every release on GitHub</div>
+          <div id="mFiles"></div>
+          <h3 style="margin-top:18px">Quick links</h3>
+          <div class="mon-links">
+            <a class="btn" href="https://mcloviinn777.github.io/printready/" target="_blank" rel="noopener">Website</a>
+            <a class="btn" href="https://github.com/mcloviinn777/printready/releases" target="_blank" rel="noopener">Releases</a>
+            <a class="btn" href="https://github.com/mcloviinn777/printready/graphs/traffic" target="_blank" rel="noopener">GitHub traffic</a>
+            <a class="btn" href="https://search.google.com/search-console" target="_blank" rel="noopener">Search Console</a>
+            <a class="btn" href="https://www.instagram.com/printready.ma/" target="_blank" rel="noopener">Instagram</a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -286,6 +331,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
   <button data-go="clients">Printers</button>
   <button data-go="keys">Keys</button>
   <button data-go="prices">Prices</button>
+  <button data-go="monitor">Monitor</button>
   <button class="plus" data-go="keys" aria-label="New key"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 </nav>
 <div class="toast" id="toast" role="status"></div>
@@ -682,6 +728,58 @@ tr:hover td{background:rgba(255,255,255,.03)}
       db.doc("settings/main").get().then(function (s) { var v = s && (s.data ? s.data() : s); if (v && v.goal) { settings = v; saveLocal(); render(); } }).catch(function () {});
     }).catch(function () {});
   }
+
+  // ---- monitor: website + GitHub downloads (public data, nothing private sent) ----
+  var MON_SITE = "https://mcloviinn777.github.io/printready/", MON_REPO = "mcloviinn777/printready", monBusy = false, monTimer = null;
+  var MON_PAGES = [["Home (FR)", ""], ["English", "en/"], ["Arabic", "ar/"], ["Checkout", "checkout/"], ["Download zip", "download/PrintReady_Illustrator.zip"], ["Sitemap", "sitemap.xml"]];
+  function monAgo(iso) {
+    var m = Math.round((Date.now() - new Date(iso)) / 6e4);
+    return m < 60 ? m + " min ago" : m < 1440 ? Math.round(m / 60) + " h ago" : Math.round(m / 1440) + " days ago";
+  }
+  function monPage(p) {
+    var t0 = performance.now(), url = MON_SITE + p[1];
+    return fetch(url + (url.indexOf("?") < 0 ? "?m=" : "&m=") + Date.now(), { method: "HEAD", cache: "no-store" })
+      .then(function (r) { return { name: p[0], url: url, ok: r.ok, code: r.status, ms: Math.round(performance.now() - t0) }; })
+      .catch(function () { return { name: p[0], url: url, ok: false, code: 0, ms: null }; });
+  }
+  function monCheck() {
+    if (monBusy) return; monBusy = true; $("mRefresh").textContent = "Checking…";
+    var gh = "https://api.github.com/repos/" + MON_REPO;
+    var site = Promise.all(MON_PAGES.map(monPage)).then(function (res) {
+      var up = res.filter(function (r) { return r.ok; }).length, ms = res.filter(function (r) { return r.ms; }).map(function (r) { return r.ms; });
+      var avg = ms.length ? Math.round(ms.reduce(function (a, b) { return a + b; }, 0) / ms.length) : null;
+      $("mWeb").textContent = up === res.length ? "Online" : up ? "Partly down" : "Down";
+      $("mWebSub").textContent = avg ? "average " + avg + " ms" : "no answer";
+      $("mUp").textContent = up + " / " + res.length;
+      $("mPages").innerHTML = res.map(function (r) {
+        return '<div class="mon-row"><span class="pill ' + (r.ok ? "ok" : "bad") + '">' + (r.ok ? "OK" : (r.code || "Error")) + '</span><a href="' + r.url + '" target="_blank" rel="noopener">' + esc(r.name) + '</a><span class="mon-ms">' + (r.ms ? r.ms + " ms" : "–") + "</span></div>";
+      }).join("");
+    });
+    var rel = fetch(gh + "/releases?per_page=30").then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (list) {
+      var total = 0, rows = [];
+      list.forEach(function (x) { (x.assets || []).forEach(function (a) { total += a.download_count; rows.push([x.tag_name, a.name, a.download_count]); }); });
+      var last = null; try { last = localStorage.getItem("pr_mon_dl"); } catch (e) {}
+      $("mDl").textContent = total;
+      $("mDlNew").textContent = last === null ? "first check" : "+" + Math.max(0, total - (+last));
+      try { localStorage.setItem("pr_mon_dl", String(total)); } catch (e) {}
+      $("mRel").textContent = list.length ? list[0].tag_name + (list[0].prerelease ? " (test)" : "") : "none";
+      $("mFiles").innerHTML = rows.length ? rows.map(function (r) {
+        return '<div class="mon-row"><span class="pill">' + esc(r[0]) + '</span><span style="flex:1;word-break:break-all">' + esc(r[1]) + "</span><b>" + r[2] + "</b></div>";
+      }).join("") : '<div class="sub">No release files yet</div>';
+    }).catch(function () { $("mDl").textContent = "?"; $("mFiles").innerHTML = '<div class="sub">GitHub did not answer (limit of 60 checks per hour). Try again later.</div>'; });
+    var repo = fetch(gh).then(function (r) { if (!r.ok) throw r.status; return r.json(); }).then(function (d) {
+      $("mStar").textContent = d.stargazers_count; $("mWatch").textContent = d.subscribers_count; $("mFork").textContent = d.forks_count;
+      $("mPush").textContent = monAgo(d.pushed_at);
+    }).catch(function () {});
+    Promise.all([site, rel, repo]).then(function () {
+      monBusy = false; $("mRefresh").textContent = "Check now";
+      $("mWhen").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    });
+  }
+  $("mRefresh").onclick = monCheck;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go="monitor"]'), function (b) {
+    b.addEventListener("click", function () { monCheck(); clearInterval(monTimer); monTimer = setInterval(function () { if ($("v-monitor").classList.contains("on") && !document.hidden) monCheck(); }, 5 * 6e4); });
+  });
 })();
 </script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});</script>
