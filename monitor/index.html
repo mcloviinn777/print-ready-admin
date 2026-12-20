@@ -161,7 +161,10 @@ h2{font-size:13px;font-weight:700;color:var(--mut);margin:22px 4px 10px;letter-s
   var CLICKS = [["⬇", "Télécharger", "click-download"], ["💬", "WhatsApp", "click-whatsapp"], ["⏱", "Test 48 h", "click-test"], ["🎨", "Plan Designer", "click-plan-designer"], ["🖨", "Plan Imprimerie", "click-plan-shop"], ["🏭", "Grande imprimerie", "click-plan-big"], ["📸", "Instagram", "click-instagram"]];
   var LABEL = { today: "Visitors today", yesterday: "Visitors yesterday", "7": "Visitors · last 7 days", "30": "Visitors · last 30 days" };
   var code = "", range = "today", busy = false, connected = null;
-  try { code = localStorage.getItem("prm_code") || ""; } catch (e) {}
+  try {
+    if (localStorage.getItem("prm_v") !== "3") { localStorage.setItem("prm_code", "printreadyma"); localStorage.setItem("prm_v", "3"); localStorage.removeItem("prm_cache"); }
+    code = localStorage.getItem("prm_code") || "printreadyma";
+  } catch (e) { code = "printreadyma"; }
   var q = new URLSearchParams(location.search).get("code");
   if (q) { code = q; try { localStorage.setItem("prm_code", q); } catch (e) {} }
 
@@ -302,7 +305,7 @@ h2{font-size:13px;font-weight:700;color:var(--mut);margin:22px 4px 10px;letter-s
     $("sheet").classList.remove("on"); toast(v ? "Saved" : "Code removed"); load();
   };
   $("refresh").onclick = function () { load(); };
-  $("links").innerHTML = [["🌐", "Website", SITE], ["📊", "GoatCounter", "https://www.goatcounter.com"], ["📦", "Releases", "https://github.com/" + REPO + "/releases"], ["🔑", "Admin", "../"]]
+  $("links").innerHTML = [["🌐", "Website", SITE], ["📊", "GoatCounter", "https://" + (code || "www") + ".goatcounter.com"], ["📦", "Releases", "https://github.com/" + REPO + "/releases"], ["🔑", "Admin", "../"]]
     .map(function (l) { return '<a href="' + l[2] + '" target="_blank" rel="noopener"><span>' + l[0] + "</span>" + l[1] + "</a>"; }).join("");
   document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
   setInterval(function () { if (!document.hidden) load(); }, 3 * 60 * 1000);
