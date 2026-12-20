@@ -83,7 +83,24 @@ h2{font-size:13px;font-weight:700;color:var(--mut);margin:22px 4px 10px;letter-s
 .links{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .links a{display:flex;align-items:center;gap:8px;padding:13px;border-radius:14px;background:rgba(255,255,255,.04);color:var(--tx);text-decoration:none;font-size:14px;font-weight:600}
 .foot{text-align:center;font-size:11px;color:var(--mut);margin-top:18px}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,120px);background:#fff;color:#111;padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;transition:transform .35s cubic-bezier(.2,.9,.3,1);z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;gap:6px;padding:6px;border-radius:22px;background:rgba(30,25,21,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.5);z-index:10}
+.tabs button{display:flex;align-items:center;gap:8px;border:0;background:none;color:var(--mut);font:700 14px inherit;font-family:inherit;padding:12px 22px;border-radius:16px;transition:all .25s}
+.tabs button.on{background:var(--or);color:#fff;box-shadow:0 6px 18px rgba(255,106,0,.4)}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
+.fi{width:100%;padding:14px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);font-size:16px;outline:none;margin-top:8px;font-family:inherit}
+.fi:focus{border-color:var(--or)}.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.04em}
+.pair{display:flex;gap:8px;align-items:stretch}.pair .fi{flex:1}.pair .btn{margin-top:8px}
+.btn.sm{padding:0 16px}.btn.wide{width:100%;padding:15px}.btn.wa{flex:1;background:#25d366;color:#06331a;padding:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--tx);font:600 14px inherit;font-family:inherit;padding:11px 14px;border-radius:12px}
+.chips button.on{background:rgba(255,106,0,.16);border-color:var(--or);color:var(--or2)}
+.err{color:var(--rd);font-size:13px;margin-top:8px;min-height:1px}
+.keyout{background:linear-gradient(160deg,rgba(46,230,160,.16),rgba(46,230,160,.03));border-color:rgba(46,230,160,.3)}
+.key{font-size:17px;font-weight:700;line-height:1.6;word-break:break-all;margin:10px 0 4px;color:#fff}
+.hist{display:flex;align-items:center;gap:10px;padding:11px 0}.hist+.hist{border-top:1px solid var(--line)}
+.hist .n{flex:1;min-width:0}.hist .n div{font-weight:600;font-size:14px}.hist small{color:var(--mut);font-size:12px}
+.hist button{border:0;background:rgba(255,255,255,.07);color:var(--tx);padding:9px 12px;border-radius:10px;font-weight:700;font-size:13px}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,200px);background:#fff;color:#111;padding:11px 18px;border-radius:99px;font-weight:700;font-size:14px;transition:transform .35s cubic-bezier(.2,.9,.3,1);z-index:30;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .toast.on{transform:translate(-50%,0)}
 </style>
 </head>
@@ -97,6 +114,7 @@ h2{font-size:13px;font-weight:700;color:var(--mut);margin:22px 4px 10px;letter-s
   <button class="ib" id="gear" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
 
+<section id="vStats">
 <div class="seg" id="seg"><span class="pill" id="pill"></span>
   <button data-r="today" class="on">Today</button><button data-r="yesterday">Yesterday</button><button data-r="7">7 days</button><button data-r="30">30 days</button>
 </div>
@@ -143,6 +161,43 @@ h2{font-size:13px;font-weight:700;color:var(--mut);margin:22px 4px 10px;letter-s
 <h2>Quick links</h2>
 <div class="links" id="links"></div>
 <p class="foot">Visits from GoatCounter (can be up to a few hours late) · GitHub live</p>
+</section>
+<section id="vKeys" hidden>
+  <div class="card" id="kLock">
+    <div class="lbl">Keys are locked</div>
+    <p style="margin:8px 0 12px;font-size:14px;color:var(--mut)">Type your <b>master code</b> (the one you use in Print Ready Admin). It stays on this phone only.</p>
+    <input class="fi" id="kMaster" type="password" placeholder="Master code" autocomplete="off">
+    <button class="btn wide" id="kUnlock">Unlock</button>
+    <p class="err" id="kLockMsg"></p>
+  </div>
+  <div id="kForm" hidden>
+    <div class="card">
+      <div class="lbl">Machine ID</div>
+      <div class="pair"><input class="fi mono" id="kMid" placeholder="PR-XXXXXXXX" autocapitalize="characters" autocomplete="off" spellcheck="false"><button class="btn ghost sm" id="kPaste">Paste</button></div>
+      <p class="err" id="kMidMsg"></p>
+      <div class="lbl" style="margin-top:14px">Key type</div>
+      <div class="chips" id="kType">
+        <button data-t="trial" class="on">⏱ Test 48 h</button><button data-t="month">1 month</button><button data-t="year">12 months</button><button data-t="date">Until date…</button>
+      </div>
+      <input class="fi" id="kDate" type="date" hidden>
+      <div class="lbl" style="margin-top:14px">Client WhatsApp <span style="font-weight:400">(optional)</span></div>
+      <input class="fi" id="kPhone" type="tel" placeholder="06 12 34 56 78" autocomplete="off">
+      <div class="lbl" style="margin-top:14px">Name <span style="font-weight:400">(optional)</span></div>
+      <input class="fi" id="kName" placeholder="Imprimerie…" autocomplete="off">
+    </div>
+    <div class="card keyout" id="kOut" hidden>
+      <div class="lbl" id="kOutLbl">Key</div>
+      <div class="key mono" id="kKey"></div>
+      <div class="sub" id="kUntil"></div>
+      <div class="pair" style="margin-top:14px"><button class="btn wa" id="kSend">Send on WhatsApp</button><button class="btn ghost" id="kCopy">Copy</button></div>
+    </div>
+    <h2>Keys made on this phone</h2>
+    <div class="card" id="kHist"></div>
+    <p class="foot">Keys from this phone aren't added to the printers list on your laptop admin — add them there when you're back.<br><a href="#" id="kLockNow" style="color:var(--mut)">Lock keys</a></p>
+  </div>
+</section>
+<nav class="tabs" id="tabs"><button data-v="vStats" class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Stats</button><button data-v="vKeys"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2 20 3M17 6l3 3M15 8l2 2"/></svg>Keys</button></nav>
+
 
 <div class="sheet" id="sheet"><div class="in">
   <h3>GoatCounter code</h3>
@@ -152,6 +207,7 @@ h2{font-size:13px;font-weight:700;color:var(--mut);margin:22px 4px 10px;letter-s
 </div></div>
 <div class="toast" id="toast"></div>
 
+<script src="nacl.min.js"></script>
 <script>
 (function () {
   "use strict";
@@ -312,6 +368,87 @@ h2{font-size:13px;font-weight:700;color:var(--mut);margin:22px 4px 10px;letter-s
   window.addEventListener("resize", movePill);
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(function () {});
 
+
+  // ================= KEYS (same signing as Print Ready Admin) =================
+  var MASTER_HASH = "dfce6ec9b654e24f076481e99f35867cf28f1ad07be05516a2c7633db999f59a", LPUB = "9b0aecae8908b09568a1bd750f708530c95856578dbda3a407cc181843549792";
+  var B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", EPOCH = Date.UTC(2026, 0, 1), SECRET = "", KP = null, ktype = "trial", last = null;
+  try { SECRET = localStorage.getItem("prm_master") || ""; } catch (e) {}
+  function sha(t) { return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }); }
+  function hexOf(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
+  function b32enc(b) { var o = "", bits = 0, v = 0; for (var i = 0; i < b.length; i++) { v = (v << 8) | b[i]; bits += 8; while (bits >= 5) { bits -= 5; o += B32.charAt((v >>> bits) & 31); } v &= (1 << bits) - 1; } if (bits > 0) o += B32.charAt((v << (5 - bits)) & 31); return o; }
+  function kp() { if (!KP) { var seed = nacl.hash(new TextEncoder().encode("PR-ED25519-v1|" + SECRET)).subarray(0, 32); KP = nacl.sign.keyPair.fromSeed(seed); } return KP; }
+  function keyFor(mid, exp, h) {
+    var k = kp(); if (hexOf(k.publicKey) !== LPUB) return "";
+    var msg = h != null ? mid + "|h" + h : mid + "|" + exp, sig = nacl.sign.detached(new TextEncoder().encode(msg), k.secretKey), b;
+    if (h != null) { b = new Uint8Array(67); b.set(sig); b[64] = (h >> 16) & 255; b[65] = (h >> 8) & 255; b[66] = h & 255; }
+    else { b = new Uint8Array(66); b.set(sig); b[64] = (exp >> 8) & 255; b[65] = exp & 255; }
+    return b32enc(b).match(/.{1,8}/g).join("-");
+  }
+  function dayNum(d) { return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - EPOCH) / 864e5); }
+  function nowH() { return Math.floor((Date.now() - EPOCH) / 36e5); }
+  function dayFR(n) { var s = new Date(EPOCH + n * 864e5).toISOString().slice(0, 10); return s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4); }
+  function hourFR(h) { var d = new Date(EPOCH + h * 36e5); return ("0" + d.getDate()).slice(-2) + "/" + ("0" + (d.getMonth() + 1)).slice(-2) + " " + ("0" + d.getHours()).slice(-2) + ":00"; }
+  function cleanMid(t) { var m = String(t || "").toUpperCase().replace(/\s/g, "").match(/PR-[0-9A-F]{8}/); return m ? m[0] : ""; }
+  function esc(t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function phoneOf(p) { p = String(p || "").replace(/[^0-9]/g, ""); if (p.indexOf("00") === 0) p = p.slice(2); if (p.indexOf("0") === 0) p = "212" + p.slice(1); return p; }
+  function message(r) {
+    var head = r.t === "trial" ? "Bonjour 👋\nVoici votre clé de test Print Ready by HFT (48 h) :\n" : "Bonjour 👋\nPaiement reçu, merci pour votre abonnement Print Ready by HFT !\n\nVotre clé :\n";
+    var until = r.h != null ? "Valable 48 h, jusqu'au " + hourFR(r.h) + ".\n" : "Valable jusqu'au " + dayFR(r.exp) + ".\n";
+    return head + r.key + "\n" + until + "\nOuvrez le panneau Print Ready dans Illustrator, collez la clé et cliquez sur Activer.\nLa clé fonctionne sur cet ordinateur uniquement.\n\nElhassan · HFT";
+  }
+  function waLink(r) { var p = phoneOf(r.phone); return "https://wa.me/" + p + "?text=" + encodeURIComponent(message(r)); }
+  function hist() { try { return JSON.parse(localStorage.getItem("prm_keys") || "[]"); } catch (e) { return []; } }
+  function showHist() {
+    var h = hist();
+    $("kHist").innerHTML = h.length ? h.slice(0, 20).map(function (r, i) {
+      return '<div class="hist"><div class="n"><div>' + esc(r.name || r.mid) + '</div><small>' + esc(r.mid) + " · " + (r.h != null ? "Test → " + hourFR(r.h) : "→ " + dayFR(r.exp)) + '</small></div><button data-i="' + i + '">Send</button></div>';
+    }).join("") : '<p class="sub">No keys yet.</p>';
+  }
+  $("kHist").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var r = hist()[+b.getAttribute("data-i")]; if (r) location.href = waLink(r); };
+  function showKeys() { $("kLock").hidden = !!SECRET; $("kForm").hidden = !SECRET; showHist(); }
+  $("kUnlock").onclick = function () {
+    var v = $("kMaster").value; if (!v) return;
+    sha(v).then(function (h) {
+      if (h !== MASTER_HASH) { $("kLockMsg").textContent = "Wrong code"; return; }
+      SECRET = v; KP = null; try { localStorage.setItem("prm_master", v); } catch (e) {}
+      $("kMaster").value = ""; $("kLockMsg").textContent = ""; showKeys(); toast("Keys unlocked");
+    });
+  };
+  $("kMaster").onkeydown = function (e) { if (e.key === "Enter") $("kUnlock").click(); };
+  $("kLockNow").onclick = function (e) { e.preventDefault(); SECRET = ""; KP = null; try { localStorage.removeItem("prm_master"); } catch (x) {} showKeys(); toast("Locked"); };
+  $("kType").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); });
+    ktype = b.getAttribute("data-t"); $("kDate").hidden = ktype !== "date"; make();
+  };
+  $("kPaste").onclick = function () { if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(function (t) { $("kMid").value = cleanMid(t) || t; make(); }).catch(function () { toast("Long-press the box and Paste"); }); else toast("Long-press the box and Paste"); };
+  ["kMid", "kDate", "kPhone", "kName"].forEach(function (id) { $(id).addEventListener("input", make); });
+  function make() {
+    var m = cleanMid($("kMid").value);
+    $("kMidMsg").textContent = $("kMid").value && !m ? "A Machine ID looks like PR- followed by 8 characters." : "";
+    if (!m || !SECRET) { $("kOut").hidden = true; last = null; return; }
+    var r = { mid: m, t: ktype, phone: $("kPhone").value, name: $("kName").value.trim(), exp: null, h: null };
+    var today = dayNum(new Date());
+    if (ktype === "trial") { r.h = nowH() + 48; r.exp = dayNum(new Date(EPOCH + r.h * 36e5)); }
+    else if (ktype === "month") r.exp = today + 30;
+    else if (ktype === "year") r.exp = today + 365;
+    else { var d = $("kDate").value; if (!d) { $("kOut").hidden = true; return; } r.exp = Math.round((Date.parse(d + "T00:00:00Z") - EPOCH) / 864e5); }
+    r.key = keyFor(m, r.h != null ? null : r.exp, r.h);
+    if (!r.key) { toast("Wrong master code — lock and unlock again"); return; }
+    last = r; $("kOut").hidden = false;
+    $("kOutLbl").textContent = r.t === "trial" ? "48 h test key" : "Subscription key";
+    $("kKey").textContent = r.key; $("kUntil").textContent = r.h != null ? "Valid until " + hourFR(r.h) : "Valid until " + dayFR(r.exp);
+  }
+  function remember(r) { var h = hist().filter(function (x) { return x.key !== r.key; }); h.unshift({ mid: r.mid, t: r.t, exp: r.exp, h: r.h, key: r.key, phone: r.phone, name: r.name, d: Date.now() }); try { localStorage.setItem("prm_keys", JSON.stringify(h.slice(0, 50))); } catch (e) {} showHist(); }
+  $("kSend").onclick = function () { if (!last) return; remember(last); location.href = waLink(last); };
+  $("kCopy").onclick = function () { if (!last) return; remember(last); (navigator.clipboard ? navigator.clipboard.writeText(message(last)) : Promise.reject()).then(function () { toast("Key + message copied"); }).catch(function () { toast("Copy failed"); }); };
+  $("tabs").onclick = function (e) {
+    var b = e.target.closest("button"); if (!b) return;
+    [].forEach.call(this.children, function (x) { x.classList.toggle("on", x === b); });
+    var v = b.getAttribute("data-v"); $("vStats").hidden = v !== "vStats"; $("vKeys").hidden = v !== "vKeys";
+    $("refresh").style.visibility = v === "vStats" ? "" : "hidden"; $("gear").style.visibility = v === "vStats" ? "" : "hidden";
+    window.scrollTo(0, 0); if (v === "vKeys") showKeys(); else movePill();
+  };
   movePill();
   try { var g = localStorage.getItem("prm_gh"); if (g !== null) setNum($("gDl"), +g); } catch (e) {}
   if (code) render(snapshot()); else { spark([0, 0, 0, 0, 0, 0, 0]); }

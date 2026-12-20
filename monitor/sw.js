@@ -1,4 +1,4 @@
-const C="pr-monitor-v2";const F=["./","./index.html","./manifest.json","../icon-192.png","../icon-512.png"];
+const C="pr-monitor-v3";const F=["./","./index.html","./nacl.min.js","./manifest.json","../icon-192.png","../icon-512.png"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(F)));self.skipWaiting()});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith("pr-monitor")&&x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
 // only this app's own files: newest first, saved copy when offline; stats requests go straight to the network
