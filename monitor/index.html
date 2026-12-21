@@ -177,7 +177,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
       <p class="err" id="kMidMsg"></p>
       <div class="lbl" style="margin-top:14px">Key type</div>
       <div class="chips" id="kType">
-        <button data-t="month" class="on">1 month</button><button data-t="year">12 months</button><button data-t="date">Until date…</button>
+        <button data-t="life" class="on">Lifetime · 1500 DH</button><button data-t="month">1 month</button><button data-t="year">12 months</button><button data-t="date">Until date…</button>
       </div>
       <input class="fi" id="kDate" type="date" hidden>
       <div class="lbl" style="margin-top:14px">Client WhatsApp <span style="font-weight:400">(optional)</span></div>
@@ -372,7 +372,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
 
   // ================= KEYS (same signing as Print Ready Admin) =================
   var MASTER_HASH = "dfce6ec9b654e24f076481e99f35867cf28f1ad07be05516a2c7633db999f59a", LPUB = "9b0aecae8908b09568a1bd750f708530c95856578dbda3a407cc181843549792";
-  var B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", EPOCH = Date.UTC(2026, 0, 1), SECRET = "", KP = null, ktype = "month", last = null;
+  var B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", EPOCH = Date.UTC(2026, 0, 1), SECRET = "", KP = null, ktype = "life", last = null;
   try { SECRET = localStorage.getItem("prm_master") || ""; } catch (e) {}
   function sha(t) { return crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }); }
   function hexOf(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
@@ -394,7 +394,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
   function phoneOf(p) { p = String(p || "").replace(/[^0-9]/g, ""); if (p.indexOf("00") === 0) p = p.slice(2); if (p.indexOf("0") === 0) p = "212" + p.slice(1); return p; }
   function message(r) {
     var head = r.t === "trial" ? "Bonjour 👋\nVoici votre clé de test Print Ready by HFT (48 h) :\n" : "Bonjour 👋\nPaiement reçu, merci pour votre abonnement Print Ready by HFT !\n\nVotre clé :\n";
-    var until = r.h != null ? "Valable 48 h, jusqu'au " + hourFR(r.h) + ".\n" : "Valable jusqu'au " + dayFR(r.exp) + ".\n";
+    var until = r.exp >= 36500 ? "Licence à vie, sans date de fin.\n" : r.h != null ? "Valable 48 h, jusqu'au " + hourFR(r.h) + ".\n" : "Valable jusqu'au " + dayFR(r.exp) + ".\n";
     return head + r.key + "\n" + until + "\nOuvrez le panneau Print Ready dans Illustrator, collez la clé et cliquez sur Activer.\nLa clé fonctionne sur cet ordinateur uniquement.\n\nElhassan · HFT";
   }
   function waLink(r) { var p = phoneOf(r.phone); return "https://wa.me/" + p + "?text=" + encodeURIComponent(message(r)); }
@@ -440,12 +440,13 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
     if (ktype === "trial") { r.h = nowH() + 48; r.exp = dayNum(new Date(EPOCH + r.h * 36e5)); }
     else if (ktype === "month") r.exp = today + 30;
     else if (ktype === "year") r.exp = today + 365;
+    else if (ktype === "life") r.exp = 36500;
     else { var d = $("kDate").value; if (!d) { $("kOut").hidden = true; return; } r.exp = Math.round((Date.parse(d + "T00:00:00Z") - EPOCH) / 864e5); }
     r.key = keyFor(m, r.h != null ? null : r.exp, r.h);
     if (!r.key) { toast("Wrong master code — lock and unlock again"); return; }
     last = r; $("kOut").hidden = false;
     $("kOutLbl").textContent = r.t === "trial" ? "48 h test key" : "Subscription key";
-    $("kKey").textContent = r.key; $("kUntil").textContent = r.h != null ? "Valid until " + hourFR(r.h) : "Valid until " + dayFR(r.exp);
+    $("kKey").textContent = r.key; $("kUntil").textContent = r.exp >= 36500 ? "Lifetime · no end date" : r.h != null ? "Valid until " + hourFR(r.h) : "Valid until " + dayFR(r.exp);
   }
   function remember(r) { var h = hist().filter(function (x) { return x.key !== r.key; }); h.unshift({ mid: r.mid, t: r.t, exp: r.exp, h: r.h, key: r.key, phone: r.phone, name: r.name, d: Date.now() }); try { localStorage.setItem("prm_keys", JSON.stringify(h.slice(0, 50))); } catch (e) {} showHist(); }
   $("kSend").onclick = function () { if (!last) return; remember(last); location.href = waLink(last); };
