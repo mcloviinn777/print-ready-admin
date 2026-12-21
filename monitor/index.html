@@ -213,8 +213,8 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 110px)}
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
   var SITE = "https://mcloviinn777.github.io/printready/", BASE = "/printready/", REPO = "mcloviinn777/printready";
-  var PAGES = [["🇫🇷", "Accueil", "/printready"], ["🇬🇧", "English", "/printready/en"], ["🇲🇦", "العربية", "/printready/ar"], ["💳", "Checkout", "/printready/checkout"], ["📘", "Guides", "/printready/guides/index.html"]];
-  var CLICKS = [["⬇", "Télécharger", "click-download"], ["💬", "WhatsApp", "click-whatsapp"], ["⏱", "Test 48 h", "click-test"], ["🎨", "Plan Designer", "click-plan-designer"], ["🖨", "Plan Imprimerie", "click-plan-shop"], ["🏭", "Grande imprimerie", "click-plan-big"], ["📸", "Instagram", "click-instagram"]];
+  var PAGES = [["🇫🇷", "Accueil", "/printready"], ["🇬🇧", "English", "/printready/en"], ["🇲🇦", "العربية", "/printready/ar"], ["💳", "Checkout", "/printready/checkout"], ["📘", "Guides", "/printready/guides/index.html"], ["🎲", "SaaS Dice", "/elhassan-ftouhi/saasdice"]];
+  var CLICKS = [["⬇", "Télécharger", "click-download"], ["💬", "WhatsApp", "click-whatsapp"], ["⏱", "Test 48 h", "click-test"], ["🎨", "Plan Designer", "click-plan-designer"], ["🖨", "Plan Imprimerie", "click-plan-shop"], ["🏭", "Grande imprimerie", "click-plan-big"], ["📸", "Instagram", "click-instagram"], ["🎲", "SaaS Dice · rolls", "saasdice-roll"], ["➡", "SaaS Dice → Print Ready", "saasdice-out-print-ready"], ["📝", "SaaS Dice · submissions", "saasdice-submit"], ["⭐", "SaaS Dice · featured requests", "saasdice-featured"]];
   var LABEL = { today: "Visitors today", yesterday: "Visitors yesterday", "7": "Visitors · last 7 days", "30": "Visitors · last 30 days" };
   var code = "", range = "today", busy = false, connected = null;
   try {
