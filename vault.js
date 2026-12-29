@@ -1,7 +1,7 @@
 // The master code is stored only in encrypted form, locked by a PIN you choose (PBKDF2-SHA256, 600 000 rounds, then AES-256-GCM).
 // Print Ready Admin and PR Monitor each keep their own locked copy on their own device.
 window.PRVault = function (boxKey, oldKey) {
-  var LPUB = "9b0aecae8908b09568a1bd750f708530c95856578dbda3a407cc181843549792", ROUNDS = 600000, te = new TextEncoder();
+  var LPUB = "f86f19d6d0ddd6dea94dc9339addbecb81a8a3190ea6aa189b157273f69d4127", ROUNDS = 600000, te = new TextEncoder();
   function get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function hex(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function b64(b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); }
@@ -13,7 +13,8 @@ window.PRVault = function (boxKey, oldKey) {
   }
   var V = {
     MIN: 8, IDLE: 15 * 60000,
-    has: function () { return !!get(boxKey); },
+    // a copy locked for an older master code no longer counts
+    has: function () { try { return JSON.parse(get(boxKey)).p === LPUB.slice(0, 16); } catch (e) { return false; } },
     // master code left unprotected by the previous version
     old: function () { var v = get(oldKey); return v && V.matches(v) ? v : ""; },
     // right master code = it gives the public key that the extension knows
@@ -21,7 +22,7 @@ window.PRVault = function (boxKey, oldKey) {
     seal: function (secret, pin) {
       var s = crypto.getRandomValues(new Uint8Array(16)), i = crypto.getRandomValues(new Uint8Array(12));
       return aes(pin, s).then(function (k) { return crypto.subtle.encrypt({ name: "AES-GCM", iv: i }, k, te.encode(secret)); }).then(function (c) {
-        localStorage.setItem(boxKey, JSON.stringify({ v: 1, s: b64(s), i: b64(i), c: b64(c) })); localStorage.removeItem(oldKey);
+        localStorage.setItem(boxKey, JSON.stringify({ v: 1, p: LPUB.slice(0, 16), s: b64(s), i: b64(i), c: b64(c) })); localStorage.removeItem(oldKey);
       });
     },
     open: function (pin) {
