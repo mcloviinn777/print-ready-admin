@@ -132,6 +132,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
     <p id="lockSay"></p>
     <input class="in" id="lockIn" type="password" autocomplete="off" aria-label="Master code" placeholder="Master code">
     <button class="btn or" type="submit" style="width:100%">Unlock</button>
+    <button type="button" class="btn" id="lockFace" hidden style="width:100%;margin-top:8px">Unlock with Face ID</button>
     <div class="warn" id="lockMsg"></div>
     <button type="button" id="lockForgot" hidden style="background:none;border:0;color:inherit;opacity:.7;font:inherit;font-size:13px;text-decoration:underline;cursor:pointer"></button>
   </form>
@@ -308,6 +309,7 @@ tr:hover td{background:rgba(255,255,255,.03)}
           <div style="margin-top:6px;font-size:13px">Last site update: <b id="mPush">–</b></div>
           <button class="btn or" id="mRefresh" style="margin-top:14px">Check now</button>
           <button class="btn" id="mShowCode" style="margin-top:10px">🔑 Show master code (for the phone app)</button>
+          <button class="btn" id="faceEnable" hidden style="margin-top:10px">Enable Face ID</button>
           <div id="mCodeBox" hidden style="margin-top:12px;padding:12px;border-radius:12px;background:rgba(0,0,0,.35);font:700 18px ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:all"></div>
         </div>
         <div class="card c7">

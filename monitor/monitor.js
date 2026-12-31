@@ -160,7 +160,7 @@
 
 
   // ================= KEYS (same signing as Print Ready Admin) =================
-  var VAULT = PRVault("prm_box", "prm_master"), LPUB = "f86f19d6d0ddd6dea94dc9339addbecb81a8a3190ea6aa189b157273f69d4127";
+  var VAULT = PRVault("prm_box", "prm_master"), LPUB = "9b0aecae8908b09568a1bd750f708530c95856578dbda3a407cc181843549792";
   var B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", EPOCH = Date.UTC(2026, 0, 1), SECRET = "", KP = null, ktype = "life", last = null;
   function hexOf(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function b32enc(b) { var o = "", bits = 0, v = 0; for (var i = 0; i < b.length; i++) { v = (v << 8) | b[i]; bits += 8; while (bits >= 5) { bits -= 5; o += B32.charAt((v >>> bits) & 31); } v &= (1 << bits) - 1; } if (bits > 0) o += B32.charAt((v << (5 - bits)) & 31); return o; }

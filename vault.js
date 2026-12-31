@@ -1,7 +1,7 @@
 // The master code is stored only in encrypted form, locked by a PIN you choose (PBKDF2-SHA256, 600 000 rounds, then AES-256-GCM).
 // Print Ready Admin and PR Monitor each keep their own locked copy on their own device.
 window.PRVault = function (boxKey, oldKey) {
-  var LPUB = "f86f19d6d0ddd6dea94dc9339addbecb81a8a3190ea6aa189b157273f69d4127", ROUNDS = 600000, te = new TextEncoder();
+  var LPUB = "9b0aecae8908b09568a1bd750f708530c95856578dbda3a407cc181843549792", ROUNDS = 600000, te = new TextEncoder();
   function get(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
   function hex(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function b64(b) { return btoa(String.fromCharCode.apply(null, new Uint8Array(b))); }
@@ -58,6 +58,51 @@ window.PRVault = function (boxKey, oldKey) {
         }
       };
     }
+  };
+  // ---- Face ID / passkey unlock (WebAuthn + PRF). Optional, sits on top of the PIN. ----
+  var faceKey = boxKey + "_face";
+  function deriveFace(credId) {
+    var chal = crypto.getRandomValues(new Uint8Array(32));
+    return navigator.credentials.get({ publicKey: {
+      challenge: chal, rpId: location.hostname,
+      allowCredentials: [{ type: "public-key", id: credId, transports: ["internal"] }],
+      userVerification: "required", timeout: 60000,
+      extensions: { prf: { eval: { first: te.encode("PR-ADMIN-FACE") } } }
+    } }).then(function (assn) {
+      var r = assn.getClientExtensionResults();
+      if (!r || !r.prf || !r.prf.results || !r.prf.results.first) throw new Error("no-prf");
+      return crypto.subtle.importKey("raw", new Uint8Array(r.prf.results.first).slice(0, 32), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+    });
+  }
+  V.faceSupported = function () { return !!(window.isSecureContext && window.PublicKeyCredential && navigator.credentials && navigator.credentials.create); };
+  V.faceHas = function () { try { return JSON.parse(get(faceKey)).p === LPUB.slice(0, 16); } catch (e) { return false; } };
+  V.faceForget = function () { try { localStorage.removeItem(faceKey); } catch (e) {} };
+  // Seal the secret behind a platform passkey (Face ID). Needs the secret, so call it just after an unlock.
+  V.faceEnable = function (secret) {
+    var chal = crypto.getRandomValues(new Uint8Array(32)), uid = crypto.getRandomValues(new Uint8Array(16));
+    return navigator.credentials.create({ publicKey: {
+      rp: { id: location.hostname, name: "Print Ready Admin" },
+      user: { id: uid, name: "print-ready-admin", displayName: "Print Ready Admin" },
+      challenge: chal,
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "preferred" },
+      timeout: 60000, attestation: "none", extensions: { prf: {} }
+    } }).then(function (cred) {
+      var credId = new Uint8Array(cred.rawId);
+      return deriveFace(credId).then(function (key) {
+        var iv = crypto.getRandomValues(new Uint8Array(12));
+        return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, key, te.encode(secret)).then(function (c) {
+          localStorage.setItem(faceKey, JSON.stringify({ p: LPUB.slice(0, 16), id: b64(credId), i: b64(iv), c: b64(c) }));
+          return true;
+        });
+      });
+    });
+  };
+  V.faceOpen = function () {
+    var o = JSON.parse(get(faceKey));
+    return deriveFace(un64(o.id)).then(function (key) {
+      return crypto.subtle.decrypt({ name: "AES-GCM", iv: un64(o.i) }, key, un64(o.c));
+    }).then(function (b) { return new TextDecoder().decode(b); });
   };
   return V;
 };

@@ -5,7 +5,7 @@
   var LSECRET = "", VAULT = PRVault("pr_admin_box", "pr_admin_master");
   function fnv(str, seed) { var h = (0x811c9dc5 ^ seed) >>> 0; for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h >>> 0; }
   function hex(n, len) { return ("00000000" + n.toString(16).toUpperCase()).slice(-len); }
-  var LPUB = "f86f19d6d0ddd6dea94dc9339addbecb81a8a3190ea6aa189b157273f69d4127", B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", _kp = null, _kpFor = null;
+  var LPUB = "9b0aecae8908b09568a1bd750f708530c95856578dbda3a407cc181843549792", B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ", _kp = null, _kpFor = null;
   function b32enc(b) { var out = "", bits = 0, val = 0; for (var i = 0; i < b.length; i++) { val = (val << 8) | b[i]; bits += 8; while (bits >= 5) { bits -= 5; out += B32.charAt((val >>> bits) & 31); } val &= (1 << bits) - 1; } if (bits > 0) out += B32.charAt((val << (5 - bits)) & 31); return out; }
   function hexOf(b) { return Array.prototype.map.call(b, function (x) { return ("0" + x.toString(16)).slice(-2); }).join(""); }
   function keyPair() { if (_kpFor !== LSECRET) { var seed = nacl.hash(new TextEncoder().encode("PR-ED25519-v1|" + LSECRET)).subarray(0, 32); _kp = nacl.sign.keyPair.fromSeed(seed); _kpFor = LSECRET; } return _kp; }
@@ -265,13 +265,44 @@
     field: function (code) { $("lockIn").placeholder = code ? "Master code" : "PIN"; $("lockIn").setAttribute("aria-label", code ? "Master code" : "PIN"); $("lockIn").focus(); },
     value: function () { return $("lockIn").value; }, clear: function () { $("lockIn").value = ""; },
     again: function (show, t) { $("lockForgot").hidden = !show; $("lockForgot").textContent = t; },
-    tries: function (v) { return [v, v.trim()]; },
-    done: function (s) { LSECRET = s; $("lock").hidden = true; formChanged(); toast("Unlocked"); }
+    tries: function (v) {
+      // Forgive how it's typed on a phone: any separators (spaces, - . _ * •) become the · the code uses.
+      var out = [], seen = {}, t = String(v || "").trim();
+      function add(x) { if (x && !seen[x]) { seen[x] = 1; out.push(x); } }
+      add(v); add(t);
+      var norm = t.replace(/[\s.\-_,;:*•·]+/g, "·");
+      add(norm); add(norm.replace(/·+/g, "·").replace(/^·|·$/g, ""));
+      add(t.replace(/[\s.\-_,;:*•·]+/g, ""));
+      return out;
+    },
+    done: function (s) { unlocked(s); }
   });
-  function lockNow() { LSECRET = ""; _kp = null; _kpFor = null; var c = $("mCodeBox"); if (c) { c.textContent = ""; c.hidden = true; } formChanged(); $("lock").hidden = false; STEPS.start(); }
+  function unlocked(s) { LSECRET = s; $("lock").hidden = true; formChanged(); toast("Unlocked"); offerFace(); }
+  function offerFace() {
+    var btn = $("faceEnable"); if (!btn) return;
+    btn.hidden = !(LSECRET && VAULT.faceSupported() && !VAULT.faceHas());
+  }
+  // Face ID button on the lock screen
+  function showFaceUnlock() {
+    var fb = $("lockFace"); if (!fb) return;
+    fb.hidden = !(VAULT.faceHas() && VAULT.faceSupported());
+  }
+  function tryFace() {
+    if (!VAULT.faceHas()) return;
+    $("lockMsg").textContent = "…";
+    VAULT.faceOpen().then(function (s) { $("lockMsg").textContent = ""; unlocked(s); },
+      function () { $("lockMsg").textContent = "Face ID didn't work — use your PIN"; });
+  }
+  function lockNow() { LSECRET = ""; _kp = null; _kpFor = null; var c = $("mCodeBox"); if (c) { c.textContent = ""; c.hidden = true; } var e = $("faceEnable"); if (e) e.hidden = true; formChanged(); $("lock").hidden = false; STEPS.start(); showFaceUnlock(); }
   $("lockForm").onsubmit = function (e) { e.preventDefault(); STEPS.submit(); };
   $("lockForgot").onclick = function () { STEPS.forgot(); };
-  $("lock").hidden = false; setTimeout(function () { STEPS.start(); }, 50);
+  if ($("lockFace")) $("lockFace").onclick = tryFace;
+  if ($("faceEnable")) $("faceEnable").onclick = function () {
+    var b = this; b.disabled = true; b.textContent = "Setting up Face ID…";
+    VAULT.faceEnable(LSECRET).then(function () { b.hidden = true; b.disabled = false; b.textContent = "Enable Face ID"; toast("Face ID enabled"); },
+      function () { b.disabled = false; b.textContent = "Enable Face ID"; toast("Face ID not available on this device"); });
+  };
+  $("lock").hidden = false; setTimeout(function () { STEPS.start(); showFaceUnlock(); }, 50);
   VAULT.watch(function () { if (LSECRET) lockNow(); });
 
   // ---------- price images ----------
