@@ -193,7 +193,7 @@
     }).join("") : '<p class="sub">No keys yet.</p>';
   }
   $("kHist").onclick = function (e) { var b = e.target.closest("button"); if (!b) return; var r = hist()[+b.getAttribute("data-i")]; if (r) location.href = waLink(r); };
-  function showKeys() { $("kLock").hidden = !!SECRET; $("kForm").hidden = !SECRET; if (!SECRET) STEPS.start(); showHist(); }
+  function showKeys() { $("kLock").hidden = !!SECRET; $("kForm").hidden = !SECRET; if (!SECRET) { STEPS.start(); showFaceUnlock(); } else offerFace(); showHist(); }
   // phones: accept . , - * • or spaces in place of the · separators, and a capital added after a dot
   function variants(raw) {
     raw = raw.trim(); var alt = raw.replace(/\s*[.,\-*•·]\s*|\s+/g, "\u00b7"), tries = [raw, alt], parts = alt.split("\u00b7");
@@ -208,8 +208,21 @@
     tries: variants,
     done: function (s) { SECRET = s; KP = null; showKeys(); toast("Keys unlocked"); }
   });
-  function lockKeys() { SECRET = ""; KP = null; last = null; $("kOut").hidden = true; showKeys(); toast("Locked"); }
+  function offerFace() { var c = $("kFaceCard"); if (c) c.hidden = !(SECRET && VAULT.faceSupported() && !VAULT.faceHas()); }
+  function showFaceUnlock() { var b = $("kFace"); if (b) b.hidden = !(VAULT.faceHas() && VAULT.faceSupported()); }
+  function lockKeys() { SECRET = ""; KP = null; last = null; $("kOut").hidden = true; var c = $("kFaceCard"); if (c) c.hidden = true; showKeys(); showFaceUnlock(); toast("Locked"); }
   $("kUnlock").onclick = function () { STEPS.submit(); };
+  if ($("kFace")) $("kFace").onclick = function () {
+    if (!VAULT.faceHas()) return;
+    $("kLockMsg").textContent = "…";
+    VAULT.faceOpen().then(function (s) { $("kLockMsg").textContent = ""; SECRET = s; KP = null; showKeys(); offerFace(); toast("Keys unlocked"); },
+      function () { $("kLockMsg").textContent = "Face ID didn't work — use your PIN"; });
+  };
+  if ($("kFaceEnable")) $("kFaceEnable").onclick = function () {
+    var b = this; b.disabled = true; b.textContent = "Setting up Face ID…";
+    VAULT.faceEnable(SECRET).then(function () { $("kFaceCard").hidden = true; b.disabled = false; b.textContent = "Enable Face ID"; toast("Face ID enabled"); },
+      function () { b.disabled = false; b.textContent = "Enable Face ID"; toast("Face ID not available on this device"); });
+  };
   $("kForgot").onclick = function () { STEPS.forgot(); };
   $("kMaster").onkeydown = function (e) { if (e.key === "Enter") $("kUnlock").click(); };
   $("kLockNow").onclick = function (e) { e.preventDefault(); lockKeys(); };
